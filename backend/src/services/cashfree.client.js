@@ -28,10 +28,18 @@ export const getCashfreeCredentials = () => {
 };
 
 export const getCashfreeNotifyUrl = () => {
+  const vercelHost = (
+    process.env.VERCEL_PROJECT_PRODUCTION_URL ||
+    process.env.VERCEL_URL ||
+    ''
+  ).trim();
+  const vercelBase = vercelHost ? `https://${vercelHost}` : '';
   const baseUrl = (
-    process.env.PUBLIC_BASE_URL ??
-    env.publicBaseUrl ??
-    env.CLIENT_URL ??
+    process.env.PUBLIC_BASE_URL?.trim() ||
+    env.PUBLIC_BASE_URL ||
+    process.env.CLIENT_URL?.trim() ||
+    (env.CLIENT_URL !== 'http://localhost:5000' ? env.CLIENT_URL : '') ||
+    vercelBase ||
     'http://localhost:5000'
   )
     .trim()

@@ -91,19 +91,52 @@ if (!parsed.success) {
 }
 
 const raw = parsed.data;
+const vercelDeploymentHost = (
+  process.env.VERCEL_PROJECT_PRODUCTION_URL ||
+  process.env.VERCEL_URL ||
+  ''
+).trim();
+const vercelOrigin = vercelDeploymentHost ? `https://${vercelDeploymentHost}` : '';
+const resolvedClientUrl = (
+  process.env.CLIENT_URL?.trim() ||
+  vercelOrigin ||
+  raw.CLIENT_URL
+)
+  .trim()
+  .replace(/\/+$/, '');
+const resolvedPublicBaseUrl = (
+  process.env.PUBLIC_BASE_URL?.trim() ||
+  resolvedClientUrl ||
+  'http://localhost:5000'
+)
+  .trim()
+  .replace(/\/+$/, '');
+
+const corsSet = new Set(
+  raw.CORS_ORIGINS.split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean)
+);
+if (resolvedClientUrl) corsSet.add(resolvedClientUrl);
+if (resolvedPublicBaseUrl) corsSet.add(resolvedPublicBaseUrl);
+if (process.env.VERCEL_URL?.trim()) corsSet.add(`https://${process.env.VERCEL_URL.trim()}`);
+if (process.env.VERCEL_BRANCH_URL?.trim()) {
+  corsSet.add(`https://${process.env.VERCEL_BRANCH_URL.trim()}`);
+}
+if (process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim()) {
+  corsSet.add(`https://${process.env.VERCEL_PROJECT_PRODUCTION_URL.trim()}`);
+}
 
 export const env = Object.freeze({
   ...raw,
-  publicBaseUrl: (raw.PUBLIC_BASE_URL || raw.CLIENT_URL || 'http://localhost:5000')
-    .trim()
-    .replace(/\/+$/, ''),
+  CLIENT_URL: resolvedClientUrl,
+  PUBLIC_BASE_URL: resolvedPublicBaseUrl,
+  publicBaseUrl: resolvedPublicBaseUrl,
   smtpFrom: (raw.SMTP_FROM || raw.EMAIL_FROM || 'PlayNexa <no-reply@playnexa.com>').trim(),
   isProduction: raw.NODE_ENV === 'production',
   isDevelopment: raw.NODE_ENV === 'development',
   isTest: raw.NODE_ENV === 'test',
   cookieSecure: raw.NODE_ENV === 'production' ? true : Boolean(raw.COOKIE_SECURE),
-  corsOrigins: raw.CORS_ORIGINS.split(',')
-    .map((origin) => origin.trim())
-    .filter(Boolean),
+  corsOrigins: Array.from(corsSet),
   projectRoot,
 });

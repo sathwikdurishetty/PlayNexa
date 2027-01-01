@@ -110,5 +110,24 @@ describe('Vercel Serverless Entrypoint, MongoDB Caching & Cron Endpoint Tests', 
       .set('x-webhook-signature', 'invalid-signature')
       .send(payloadString);
     expect(badWebhookRes.statusCode).toBe(401);
+
+    // Same-origin Vercel request (Origin matches X-Forwarded-Host) passes CORS even without CORS_ORIGINS listing it
+    const sameOriginRes = await request(server)
+      .post('/api/bookings')
+      .set('Origin', 'https://play-nexa-nu.vercel.app')
+      .set('X-Forwarded-Host', 'play-nexa-nu.vercel.app')
+      .set('X-Forwarded-Proto', 'https')
+      .send({});
+    expect(sameOriginRes.statusCode).toBe(401); // Reaches auth guard rather than 403 CORS error
+
+    // Untrusted cross-site Origin must still be rejected by CORS
+    const evilOriginRes = await request(server)
+      .post('/api/bookings')
+      .set('Origin', 'https://evil.example')
+      .set('X-Forwarded-Host', 'play-nexa-nu.vercel.app')
+      .set('X-Forwarded-Proto', 'https')
+      .send({});
+    expect(evilOriginRes.statusCode).toBe(403);
+    expect(evilOriginRes.body.message).toMatch(/CORS origin denied/i);
   });
 });

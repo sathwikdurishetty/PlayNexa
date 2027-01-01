@@ -5,7 +5,7 @@ import helmet from 'helmet';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
 import { env } from './config/env.js';
-import { corsOptions } from './config/cors.js';
+import { corsOptionsDelegate } from './config/cors.js';
 import { requestIdMiddleware } from './middleware/requestId.middleware.js';
 import { sanitizeMiddleware } from './middleware/sanitize.middleware.js';
 import { generalApiLimiter } from './middleware/rateLimit.middleware.js';
@@ -97,7 +97,7 @@ export const createApp = () => {
     })
   );
 
-  app.use(cors(corsOptions));
+  app.use(cors(corsOptionsDelegate));
   app.use(cookieParser());
   app.use(
     express.json({
