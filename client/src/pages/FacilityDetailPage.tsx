@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Calendar, CheckCircle2, Clock, MapPin, Moon, ShieldCheck, Star, Sun, Users } from 'lucide-react';
 import { apiRequest, ApiClientError } from '@/lib/api';
-import { formatCurrencyINR, formatSlotTime } from '@/lib/formatters';
+import { formatCurrencyINR, formatSlotRange, formatSlotTime } from '@/lib/formatters';
 import { HERO_MEDIA, resolveFacilityMedia } from '@/lib/images';
 import { HeroStagger, Reveal } from '@/components/motion/SkylineMotion';
 import { useToast } from '@/components/ui/ToastProvider';
@@ -410,7 +410,7 @@ export function FacilityDetailPage() {
               ) : (
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                   {slots.map((slot) => {
-                    const { local, utc } = formatSlotTime(slot.startAt);
+                    const { local } = formatSlotTime(slot.startAt);
                     const isPicked = selectedStartAt === slot.startAt;
                     return (
                       <button
@@ -418,23 +418,25 @@ export function FacilityDetailPage() {
                         type="button"
                         disabled={!slot.isAvailable}
                         onClick={() => setSelectedStartAt(slot.startAt)}
-                        className={`rounded-xl border p-3 text-left transition-all ${
+                        className={`rounded-xl border p-3.5 text-left transition-all ${
                           !slot.isAvailable
                             ? 'cursor-not-allowed border-[rgba(34,35,33,0.08)] bg-[#F5F1E9]/60 opacity-40'
                             : isPicked
-                            ? 'cursor-pointer border-[#222321] bg-[#222321] text-[#F5F1E9]'
-                            : 'cursor-pointer border-[rgba(34,35,33,0.14)] bg-[#F5F1E9]/60 hover:border-[#A88962]'
+                            ? 'cursor-pointer border-[#222321] bg-[#222321] text-[#F5F1E9] shadow-[0_12px_28px_rgba(34,35,33,0.18)]'
+                            : 'cursor-pointer border-[rgba(34,35,33,0.14)] bg-[#F5F1E9]/60 hover:border-[#A88962] hover:bg-[#FFFFFF]'
                         }`}
                       >
                         <div className="font-mono-tabular text-sm font-semibold">{local}</div>
-                        <div className={`font-mono-tabular mt-1 text-[11px] ${isPicked ? 'text-[#D6BA93]' : 'text-[#6F6A62]'}`}>
+                        <div className={`font-mono-tabular mt-1 text-xs ${isPicked ? 'text-[#D6BA93]' : 'text-[#6F6A62]'}`}>
                           {slot.isAvailable
                             ? isCapacity
                               ? `${slot.remainingCapacity}/${slot.maxCapacity} left · ${formatCurrencyINR(slot.unitPricePaise)}`
                               : formatCurrencyINR(slot.unitPricePaise)
-                            : 'Unavailable'}
+                            : 'Booked'}
                         </div>
-                        <div className="font-mono-tabular text-[10px] opacity-65">{utc}</div>
+                        <div className={`mt-0.5 text-[10px] uppercase tracking-wider ${isPicked ? 'text-[#EAE3D7]/80' : 'text-[#A7A198]'}`}>
+                          {slot.isAvailable ? `${duration} min · Available` : 'Unavailable'}
+                        </div>
                       </button>
                     );
                   })}
@@ -443,25 +445,53 @@ export function FacilityDetailPage() {
             </div>
           </div>
 
-          {/* Skyline-Inspired Tactile Booking Form Contract */}
+          {/* Professional Reservation Summary */}
           <aside className="rounded-2xl border border-[#A88962]/45 bg-[#FFFFFF] p-5 shadow-[0_24px_60px_rgba(34,35,33,0.08)] sm:p-7 lg:sticky lg:top-28">
             <div className="flex items-center justify-between border-b border-[rgba(34,35,33,0.1)] pb-4">
               <div>
-                <p className="eyebrow">Booking Form</p>
+                <p className="eyebrow">Reservation Summary</p>
                 <h3 className="font-display mt-1 text-2xl font-medium text-[#222321]">{selectedResource.name}</h3>
+                {activeActivity?.name && (
+                  <p className="mt-0.5 text-xs text-[#6F6A62]">{activeActivity.name}</p>
+                )}
               </div>
-              <Badge tone="bronze">Atomic Hold</Badge>
+              <Badge tone="bronze">Instant Lock</Badge>
             </div>
 
             {!selectedStartAt ? (
               <p className="mt-5 text-sm text-[#6F6A62]">
-                Select an available time slot to generate your server-validated reservation contract.
+                Select an available time slot on the left to review pricing, apply any active membership discount, and proceed to payment.
               </p>
             ) : quoteNotice?.type === 'auth' ? (
-              <div className="mt-5 rounded-xl bg-[#EAE3D7] p-5 text-sm text-[#222321]">
-                <p>{quoteNotice.message}</p>
-                <Link to={`/login?next=${encodeURIComponent(`/facilities/${facility.slug}`)}`} className="mt-4 inline-block">
-                  <Button size="sm">Sign In to Reserve</Button>
+              <div className="mt-5 space-y-4">
+                <div className="space-y-2 text-sm">
+                  <div className="flex justify-between text-[#6F6A62]">
+                    <span>Date</span>
+                    <span className="font-mono-tabular font-medium text-[#222321]">{date}</span>
+                  </div>
+                  <div className="flex justify-between text-[#6F6A62]">
+                    <span>Time Slot</span>
+                    <span className="font-mono-tabular font-semibold text-[#222321]">
+                      {formatSlotRange(selectedStartAt, duration)}
+                    </span>
+                  </div>
+                  <div className="flex justify-between text-[#6F6A62]">
+                    <span>Duration</span>
+                    <span className="font-mono-tabular text-[#222321]">{duration} mins</span>
+                  </div>
+                </div>
+                <div className="rounded-xl border border-[#A88962]/30 bg-[#F5F1E9] p-4 text-xs leading-relaxed text-[#6F6A62]">
+                  Sign in with your PlayNexa account to apply membership privileges, lock this slot, and complete Cashfree checkout.
+                </div>
+                <Link
+                  to={`/login?next=${encodeURIComponent(
+                    `/facilities/${facility.slug}?resourceId=${encodeURIComponent(selectedResource._id)}&date=${encodeURIComponent(date)}&startAt=${encodeURIComponent(selectedStartAt)}`
+                  )}`}
+                  className="block"
+                >
+                  <Button size="lg" className="w-full">
+                    Sign In to Complete Booking →
+                  </Button>
                 </Link>
               </div>
             ) : quoteNotice?.type === 'error' ? (
@@ -469,13 +499,17 @@ export function FacilityDetailPage() {
             ) : quote ? (
               <div className="mt-5 space-y-2.5 text-sm">
                 <div className="flex justify-between text-[#6F6A62]">
-                  <span>Slot Time</span>
+                  <span>Date</span>
+                  <span className="font-mono-tabular font-medium text-[#222321]">{date}</span>
+                </div>
+                <div className="flex justify-between text-[#6F6A62]">
+                  <span>Time Window</span>
                   <span className="font-mono-tabular font-semibold text-[#222321]">
-                    {formatSlotTime(quote.startAt).local} ({formatSlotTime(quote.startAt).utc})
+                    {formatSlotRange(quote.startAt, duration)}
                   </span>
                 </div>
                 <div className="flex justify-between text-[#6F6A62]">
-                  <span>Court Rate</span>
+                  <span>Court Rate ({duration} min)</span>
                   <span className="font-mono-tabular text-[#222321]">{formatCurrencyINR(quote.pricingBreakdown.basePaise)}</span>
                 </div>
                 {quote.pricingBreakdown.discountPaise > 0 && (
@@ -498,17 +532,19 @@ export function FacilityDetailPage() {
                   </span>
                 </div>
                 <p className="pt-2 text-[11px] text-[#6F6A62]">
-                  Reserving seals this slot exclusively for you during checkout. Nobody else can book it simultaneously.
+                  Confirming locks this court exclusively during checkout and unlocks your QR pass once payment succeeds.
                 </p>
               </div>
             ) : (
               <div className="mt-5 h-24 animate-pulse rounded-xl bg-[#EAE3D7]" />
             )}
 
-            <Button size="lg" className="mt-6 w-full" isLoading={reserving} disabled={!quote || reserving} onClick={handleReserve}>
-              <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-              Confirm &amp; Proceed to Payment
-            </Button>
+            {quoteNotice?.type !== 'auth' && (
+              <Button size="lg" className="mt-6 w-full" isLoading={reserving} disabled={!quote || reserving} onClick={handleReserve}>
+                <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                Confirm &amp; Proceed to Payment
+              </Button>
+            )}
           </aside>
         </section>
       )}

@@ -345,21 +345,41 @@ export function CheckoutPage() {
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6 sm:py-12 lg:px-10">
-      <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <p className="eyebrow">Sealing Your Booking Form</p>
-          <h1 className="font-display mt-1 text-3xl font-medium text-[#222321] sm:text-4xl">Complete Settlement</h1>
+      <div className="mb-8 space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <p className="eyebrow">Secure Checkout</p>
+            <h1 className="font-display mt-1 text-3xl font-medium text-[#222321] sm:text-4xl">
+              {plan && !booking ? 'Complete Membership Purchase' : 'Complete Your Booking'}
+            </h1>
+          </div>
+          <Badge tone={sdkError ? 'neutral' : 'emerald'}>
+            <Lock className="h-3 w-3" aria-hidden="true" />
+            {sdkMode === 'production'
+              ? sdkReady
+                ? 'Cashfree Production Ready'
+                : 'Cashfree Production Secured'
+              : sdkReady
+              ? 'Cashfree Sandbox Ready'
+              : 'Cashfree Sandbox Secured'}
+          </Badge>
         </div>
-        <Badge tone={sdkError ? 'neutral' : 'emerald'}>
-          <Lock className="h-3 w-3" aria-hidden="true" />
-          {sdkMode === 'production'
-            ? sdkReady
-              ? 'Cashfree Production Ready'
-              : 'Cashfree Production Secured'
-            : sdkReady
-            ? 'Cashfree Sandbox Ready'
-            : 'Cashfree Sandbox Secured'}
-        </Badge>
+
+        {/* 3-Step Reservation Progress */}
+        <ol className="grid grid-cols-3 gap-2 rounded-2xl border border-[rgba(34,35,33,0.1)] bg-[#FFFFFF] p-3 text-xs">
+          <li className="flex items-center gap-2 font-medium text-emerald-700">
+            <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>1. {plan && !booking ? 'Plan Selected' : 'Slot Locked'}</span>
+          </li>
+          <li className={`flex items-center justify-center gap-2 font-semibold ${paymentState === 'success' ? 'text-emerald-700' : 'text-[#222321]'}`}>
+            <span className={`inline-flex h-5 w-5 items-center justify-center rounded-full text-[11px] ${paymentState === 'success' ? 'bg-emerald-100 text-emerald-800' : 'bg-[#222321] text-[#F5F1E9]'}`}>2</span>
+            <span>Review &amp; Pay</span>
+          </li>
+          <li className={`flex items-center justify-end gap-2 font-medium ${paymentState === 'success' ? 'text-emerald-700 font-semibold' : 'text-[#A7A198]'}`}>
+            <span className={`inline-flex h-5 w-5 items-center justify-center rounded-full text-[11px] ${paymentState === 'success' ? 'bg-emerald-100 text-emerald-800' : 'bg-[#EAE3D7] text-[#6F6A62]'}`}>3</span>
+            <span>{plan && !booking ? 'Pass Active' : 'QR Entry Pass'}</span>
+          </li>
+        </ol>
       </div>
 
       {loading ? (

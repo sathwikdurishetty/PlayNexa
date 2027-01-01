@@ -23,10 +23,22 @@ export function formatSlotTime(iso: string | Date): { local: string; utc: string
     return { local: '—', utc: '—' };
   }
   const local = new Intl.DateTimeFormat('en-IN', {
-    hour: '2-digit',
+    hour: 'numeric',
     minute: '2-digit',
-    hour12: false,
+    hour12: true,
   }).format(date);
   const utc = `${date.toISOString().slice(11, 16)} UTC`;
   return { local, utc };
+}
+
+export function formatSlotRange(iso: string | Date, durationMinutes = 60): string {
+  const start = new Date(iso);
+  if (Number.isNaN(start.getTime())) return '—';
+  const end = new Date(start.getTime() + durationMinutes * 60 * 1000);
+  const fmt = new Intl.DateTimeFormat('en-IN', {
+    hour: 'numeric',
+    minute: '2-digit',
+    hour12: true,
+  });
+  return `${fmt.format(start)} – ${fmt.format(end)}`;
 }

@@ -50,7 +50,7 @@ export const HYDERABAD_SPORTS = [
   {
     name: 'Cricket',
     slug: 'cricket',
-    description: 'Stadium-grade cricket grounds and floodlit astro-turf box cricket cages.',
+    description: 'Floodlit astro-turf box cricket cages and netted cricket turf arenas across Hyderabad.',
     iconKey: 'cricket',
     displayOrder: 6,
   },
@@ -74,7 +74,7 @@ export const HYDERABAD_SPORTS = [
 export const HYDERABAD_LOCALITY_VENUES = [
   {
     facility: {
-      name: 'Gachibowli Shuttle House',
+      name: 'Feathercraft Badminton Academy — Gachibowli',
       slug: 'gachibowli-shuttle-house',
       description:
         'Premier indoor badminton academy in Gachibowli featuring maple-sprung BWF wooden courts and anti-glare LED bays.',
@@ -108,10 +108,10 @@ export const HYDERABAD_LOCALITY_VENUES = [
   },
   {
     facility: {
-      name: 'Madhapur Tennis Pavilion',
+      name: 'Baseline Hardcourt Tennis Club — Madhapur',
       slug: 'madhapur-tennis-pavilion',
       description:
-        'Indoor championship blue hardcourt tennis pavilion in Madhapur built for all-weather rallies and private coaching.',
+        'Indoor championship blue hardcourt tennis club in Madhapur built for all-weather rallies and private coaching.',
       address: {
         line1: 'Kavuri Hills Phase II, Madhapur',
         area: 'Madhapur',
@@ -142,10 +142,10 @@ export const HYDERABAD_LOCALITY_VENUES = [
   },
   {
     facility: {
-      name: 'Kondapur Glass Squash Studio',
+      name: 'Glasshouse Squash Studio — Kondapur',
       slug: 'kondapur-glass-squash',
       description:
-        'Climate-controlled Kondapur squash house featuring WSF-dimension hardwood courts and glass spectator backs.',
+        'Climate-controlled Kondapur squash club featuring WSF-dimension hardwood courts and glass spectator backs.',
       address: {
         line1: 'Botanical Garden Road, Kondapur',
         area: 'Kondapur',
@@ -175,7 +175,7 @@ export const HYDERABAD_LOCALITY_VENUES = [
   },
   {
     facility: {
-      name: 'HITEC City Hardwood Arena',
+      name: 'Crestline Hardwood Basketball — HITEC City',
       slug: 'hitec-city-hardwood-arena',
       description:
         'Full-court indoor maple basketball gymnasium near Mindspace HITEC City for evening corporate runs and leagues.',
@@ -188,7 +188,7 @@ export const HYDERABAD_LOCALITY_VENUES = [
       },
       coordinates: [78.3772, 17.4435],
       contact: { phone: '+91 40 2319 7404', email: 'arena@hitecthoops.playnexa.com' },
-      images: ['/images/wiki-basketball-court.jpg'],
+      images: ['/images/sport-basketball.jpg'],
       amenities: ['Maple Hardwood', 'Digital Shot Clock', 'Locker Suites', 'Parking'],
       isFeatured: true,
     },
@@ -208,7 +208,7 @@ export const HYDERABAD_LOCALITY_VENUES = [
   },
   {
     facility: {
-      name: 'Kukatpally 5v5 Turf Park',
+      name: 'Strikers 5v5 Football Turf — Kukatpally',
       slug: 'kukatpally-turf-park',
       description:
         'Covered FIFA-grade 5-a-side artificial grass turf arena in Kukatpally built for high-tempo evening matches.',
@@ -241,10 +241,10 @@ export const HYDERABAD_LOCALITY_VENUES = [
   },
   {
     facility: {
-      name: 'Miyapur Cricket Pavilion',
+      name: 'Willow Cage Box Cricket — Miyapur',
       slug: 'miyapur-cricket-pavilion',
       description:
-        'Lush turf cricket practice pavilion and floodlit net lanes in Miyapur catering to weekend club squads.',
+        'Covered astro-turf box cricket cage and floodlit net lanes in Miyapur catering to evening corporate and friend squads.',
       address: {
         line1: 'Allwyn Cross Road, Miyapur',
         area: 'Miyapur',
@@ -254,15 +254,15 @@ export const HYDERABAD_LOCALITY_VENUES = [
       },
       coordinates: [78.3614, 17.4968],
       contact: { phone: '+91 40 2304 9606', email: 'nets@miyapurcricket.playnexa.com' },
-      images: ['/images/real-cricket_a.jpg'],
-      amenities: ['Turf Strips', 'Floodlit Nets', 'Clubhouse Seating', 'Parking'],
+      images: ['/images/box-cricket-indoor.jpg'],
+      amenities: ['Netted Box Cage', 'Astro-Turf Pitch', 'Floodlights', 'Parking'],
       isFeatured: false,
     },
     categorySlug: 'cricket',
     activity: {
-      name: 'Match Turf & Practice Nets',
+      name: 'Indoor Astro-Turf Box Cricket',
       slug: 'miyapur-cricket-nets',
-      description: 'True-bounce turf lanes and enclosed evening match pitches.',
+      description: 'Enclosed high-net box cricket pitch with true-bounce astro-turf.',
       bookingModel: BOOKING_MODELS.TIME_SLOT,
       defaultDurationMinutes: 60,
       minParticipants: 4,
@@ -274,10 +274,10 @@ export const HYDERABAD_LOCALITY_VENUES = [
   },
   {
     facility: {
-      name: 'Banjara Hills Spin Studio',
+      name: 'SpinCraft Table Tennis Lounge — Banjara Hills',
       slug: 'banjara-hills-spin-studio',
       description:
-        'Quiet boutique table tennis hall on Road No. 12 Banjara Hills equipped with ITTF competition tables and robot feeders.',
+        'Dedicated boutique table tennis hall on Road No. 12 Banjara Hills equipped with ITTF competition tables and robot feeders.',
       address: {
         line1: 'Road No. 12, Banjara Hills',
         area: 'Banjara Hills',
@@ -308,10 +308,10 @@ export const HYDERABAD_LOCALITY_VENUES = [
   },
   {
     facility: {
-      name: 'Aqua & Turf Pavilion',
+      name: 'Meridian Olympic Swimming Club — Jubilee Hills',
       slug: 'aqua-turf-pavilion',
       description:
-        'Flagship Jubilee Hills aquatic pavilion featuring a temperature-controlled 8-lane Olympic lap pool and recovery suites.',
+        'Flagship Jubilee Hills aquatic club featuring a temperature-controlled 8-lane Olympic lap pool and recovery suites.',
       address: {
         line1: 'Jubilee Hills Road No. 36',
         area: 'Jubilee Hills',
@@ -321,7 +321,7 @@ export const HYDERABAD_LOCALITY_VENUES = [
       },
       coordinates: [78.4071, 17.4325],
       contact: { phone: '+91 40 2355 7100', email: 'hello@aquapavilion.playnexa.com' },
-      images: ['/images/wiki-olympic-size-swimming-pool.jpg'],
+      images: ['/images/sport-swimming.jpg'],
       amenities: ['Heated 8-Lane Pool', 'Certified Lifeguards', 'Changing Suites', 'Parking'],
       isFeatured: true,
     },
@@ -348,10 +348,10 @@ export const HYDERABAD_LOCALITY_VENUES = [
   },
   {
     facility: {
-      name: 'LB Nagar Smash Court Centre',
+      name: 'ShuttleWorks Badminton Arena — LB Nagar',
       slug: 'lb-nagar-smash-centre',
       description:
-        'Dedicated indoor badminton hall near LB Nagar Ring Road featuring tournament-grade synthetic mats and coaching bays.',
+        'Dedicated indoor badminton hall near LB Nagar Ring Road featuring tournament-grade wooden and synthetic courts.',
       address: {
         line1: 'Inner Ring Road, LB Nagar',
         area: 'LB Nagar',
@@ -361,7 +361,7 @@ export const HYDERABAD_LOCALITY_VENUES = [
       },
       coordinates: [78.5522, 17.3457],
       contact: { phone: '+91 40 2403 2808', email: 'courts@lbnagarsmash.playnexa.com' },
-      images: ['/images/wiki-badminton.jpg'],
+      images: ['/images/indoor-badminton-hall.jpg'],
       amenities: ['Synthetic BWF Mats', 'Showers', 'Stringing Desk', 'Parking'],
       isFeatured: false,
     },
@@ -382,10 +382,10 @@ export const HYDERABAD_LOCALITY_VENUES = [
   },
   {
     facility: {
-      name: 'Uppal Turf & Cricket Ground',
+      name: 'Boundary Turf Box Cricket — Uppal',
       slug: 'uppal-cricket-ground',
       description:
-        'Floodlit match ground and box cricket enclosure in Uppal near the stadium precinct for 8v8 and corporate cricket.',
+        'Floodlit netted box cricket arena in Uppal with cushioned turf pitches for 6v6 and 8v8 corporate matches.',
       address: {
         line1: 'Stadium Road, Uppal',
         area: 'Uppal',
@@ -395,15 +395,15 @@ export const HYDERABAD_LOCALITY_VENUES = [
       },
       coordinates: [78.5591, 17.4058],
       contact: { phone: '+91 40 2720 3909', email: 'pitch@uppalturf.playnexa.com' },
-      images: ['/images/wiki-rajiv-gandhi-international-cricket-stadium.jpg'],
-      amenities: ['Floodlit Pitch', 'Sightscreens', 'Team Dugout', 'Parking'],
+      images: ['/images/box-cricket-nets.jpg'],
+      amenities: ['High-Net Box Cage', 'LED Floodlights', 'Team Dugout', 'Parking'],
       isFeatured: false,
     },
     categorySlug: 'cricket',
     activity: {
-      name: 'Evening Box & Ground Cricket',
+      name: 'Floodlit Turf Box Cricket',
       slug: 'uppal-box-cricket',
-      description: 'High-output floodlit cricket turf near Uppal stadium precinct.',
+      description: 'High-netted artificial turf box cricket cages open late under floodlights.',
       bookingModel: BOOKING_MODELS.TIME_SLOT,
       defaultDurationMinutes: 60,
       minParticipants: 6,
@@ -415,10 +415,10 @@ export const HYDERABAD_LOCALITY_VENUES = [
   },
   {
     facility: {
-      name: 'Secunderabad Heritage Tennis Club',
+      name: 'Deccan Clay Tennis Club — Secunderabad',
       slug: 'secunderabad-heritage-tennis',
       description:
-        'Classic red clay outdoor courts in Secunderabad offering tranquil morning and floodlit evening tennis sessions.',
+        'Classic red clay outdoor tennis club in Secunderabad offering crisp morning and floodlit evening court bookings.',
       address: {
         line1: 'Parade Ground Avenue, Secunderabad',
         area: 'Secunderabad',
@@ -428,7 +428,7 @@ export const HYDERABAD_LOCALITY_VENUES = [
       },
       coordinates: [78.4983, 17.4399],
       contact: { phone: '+91 40 2780 4910', email: 'club@secunderabadtennis.playnexa.com' },
-      images: ['/images/real-tennis_b.jpg'],
+      images: ['/images/sport-tennis.jpg'],
       amenities: ['Red Clay Courts', 'Tower Floodlights', 'Club Lounge', 'Parking'],
       isFeatured: false,
     },
@@ -536,26 +536,18 @@ export const seedHyderabadMarketplace = async () => {
   for (const spec of HYDERABAD_SPORTS) {
     const cat = await SportsCategory.findOneAndUpdate(
       { slug: spec.slug },
-      { $setOnInsert: { ...spec, isActive: true } },
+      {
+        $setOnInsert: { slug: spec.slug, iconKey: spec.iconKey, displayOrder: spec.displayOrder },
+        $set: { name: spec.name, description: spec.description, isActive: true },
+      },
       { upsert: true, new: true }
     );
     categoriesBySlug[spec.slug] = cat;
   }
 
-  // 4. Clean up legacy mismatched activities on Aqua & Turf Pavilion so Jubilee Hills focuses cleanly on Aquatics (1 sport, 1 facility)
+  // 4. Clean up legacy mismatched activities on Aqua / Meridian Club so Jubilee Hills focuses cleanly on Aquatics (1 sport, 1 facility)
   const existingAqua = await Facility.findOne({ slug: 'aqua-turf-pavilion' }).select('_id').lean();
   if (existingAqua) {
-    await Facility.updateOne(
-      { _id: existingAqua._id },
-      {
-        $set: {
-          images: ['/images/wiki-olympic-size-swimming-pool.jpg'],
-          approvalStatus: FACILITY_APPROVAL_STATUS.APPROVED,
-          verificationStatus: FACILITY_VERIFICATION_STATUS.BOOKABLE,
-          isActive: true,
-        },
-      }
-    );
     const oldFootballActs = await Activity.find({
       facilityId: existingAqua._id,
       slug: 'five-a-side-football-turf',
@@ -579,16 +571,16 @@ export const seedHyderabadMarketplace = async () => {
       { slug: facSpec.slug },
       {
         $setOnInsert: {
-          name: facSpec.name,
           slug: facSpec.slug,
-          description: facSpec.description,
           address: facSpec.address,
           location: { type: 'Point', coordinates: facSpec.coordinates },
           contact: facSpec.contact,
-          amenities: facSpec.amenities,
           isFeatured: facSpec.isFeatured,
         },
         $set: {
+          name: facSpec.name,
+          description: facSpec.description,
+          amenities: facSpec.amenities,
           images: facSpec.images,
           approvalStatus: FACILITY_APPROVAL_STATUS.APPROVED,
           verificationStatus: FACILITY_VERIFICATION_STATUS.BOOKABLE,
@@ -605,13 +597,15 @@ export const seedHyderabadMarketplace = async () => {
         $setOnInsert: {
           facilityId: facDoc._id,
           categoryId: category._id,
-          name: actSpec.name,
           slug: actSpec.slug,
-          description: actSpec.description,
           bookingModel: actSpec.bookingModel,
           defaultDurationMinutes: actSpec.defaultDurationMinutes,
           minParticipants: actSpec.minParticipants,
           maxParticipants: actSpec.maxParticipants,
+        },
+        $set: {
+          name: actSpec.name,
+          description: actSpec.description,
           isActive: true,
         },
       },
