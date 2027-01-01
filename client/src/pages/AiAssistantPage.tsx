@@ -34,7 +34,7 @@ interface PersonalRecommendation {
 const PRESETS = [
   'Find badminton or football courts in Hyderabad under ₹2000',
   'I want to play box cricket this Sunday with 10 friends under ₹1,500',
-  'Suggest affordable F1 simulator or go-karting slots',
+  'How much have I spent on my bookings?',
 ];
 
 export function AiAssistantPage() {

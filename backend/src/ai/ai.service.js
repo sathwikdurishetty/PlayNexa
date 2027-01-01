@@ -5,6 +5,7 @@ import {
   customerToolDeclarations,
   executeAdminTool,
   executeCustomerTool,
+  getCustomerBookingAndSpendSummaryTool,
   getPersonalizedRecommendationsTool,
   searchFacilitiesAndActivitiesTool,
 } from './tools.js';
@@ -102,7 +103,23 @@ const runGeminiLoop = async ({ systemInstruction, message, tools, executor, user
   };
 };
 
+const isPersonalSpendOrBookingsQuery = (message) => {
+  const lower = String(message || '').toLowerCase();
+  const hasPersonalPronoun = /\b(i|my|me|mine)\b/.test(lower);
+  const hasSpendOrHistoryTerm =
+    /\b(spent|spend|spending|expense|expenses|paid|pay|payment|payments|total|summary|history|receipt|orders?)\b/.test(
+      lower
+    );
+  const hasOwnBookingsPhrase =
+    /\b(my bookings?|bookings? i made|how much .*bookings?|bookings? .*cost|spent on)\b/.test(
+      lower
+    );
+  return hasOwnBookingsPhrase || (hasPersonalPronoun && hasSpendOrHistoryTerm);
+};
+
 export const handleCustomerAiChat = async ({ user, message }) => {
+  const isPersonalQuery = isPersonalSpendOrBookingsQuery(message);
+
   const geminiResult = await runGeminiLoop({
     systemInstruction: CUSTOMER_AI_SYSTEM_PROMPT,
     message,
@@ -110,6 +127,50 @@ export const handleCustomerAiChat = async ({ user, message }) => {
     executor: executeCustomerTool,
     user,
   });
+
+  if (isPersonalQuery) {
+    const spendSummary = await getCustomerBookingAndSpendSummaryTool(user);
+
+    if (geminiResult) {
+      return {
+        mode: 'gemini_ai',
+        reply: geminiResult.reply,
+        extractedIntent: { type: 'personal_booking_spend' },
+        spendSummary,
+        recommendations: [],
+        suggestedSlots: null,
+      };
+    }
+
+    const recentLines = spendSummary.recentBookings.map(
+      (b) =>
+        `• ${b.bookingReference} — ${b.facilityName} (${b.resourceName}): ₹${b.amountInr.toLocaleString('en-IN')} [${b.status}]`
+    );
+
+    const lines = [
+      `Your Verified PlayNexa Spend Summary (${spendSummary.customerName}):`,
+      `• Total Spent on Confirmed Bookings: ₹${spendSummary.totalSpentOnBookingsInr.toLocaleString('en-IN')} (${spendSummary.confirmedBookingsCount} confirmed/completed booking${spendSummary.confirmedBookingsCount === 1 ? '' : 's'})`,
+      spendSummary.totalSpentOnMembershipsInr > 0
+        ? `• Membership Passes Purchased: ₹${spendSummary.totalSpentOnMembershipsInr.toLocaleString('en-IN')}`
+        : null,
+      spendSummary.totalSpentOnMembershipsInr > 0
+        ? `• Combined Total Paid: ₹${spendSummary.totalSpentOverallInr.toLocaleString('en-IN')}`
+        : null,
+      spendSummary.pendingBookingsCount > 0
+        ? `• Unpaid Pending Checkout Holds: ${spendSummary.pendingBookingsCount} (₹${spendSummary.pendingPaymentInr.toLocaleString('en-IN')}, not counted as paid)`
+        : null,
+      recentLines.length > 0 ? '\nRecent Bookings:\n' + recentLines.join('\n') : '\nYou have not made any bookings yet.',
+    ].filter(Boolean);
+
+    return {
+      mode: 'deterministic_fallback',
+      reply: lines.join('\n'),
+      extractedIntent: { type: 'personal_booking_spend' },
+      spendSummary,
+      recommendations: [],
+      suggestedSlots: null,
+    };
+  }
 
   const intent = parseCustomerIntent(message);
   const matchedResources = await searchFacilitiesAndActivitiesTool({

@@ -4,7 +4,9 @@ import { Activity } from '../models/Activity.model.js';
 import { Resource } from '../models/Resource.model.js';
 import { SportsCategory } from '../models/SportsCategory.model.js';
 import { Booking } from '../models/Booking.model.js';
-import { FACILITY_APPROVAL_STATUS } from '../config/constants.js';
+import { Payment } from '../models/Payment.model.js';
+import { UserMembership } from '../models/UserMembership.model.js';
+import { BOOKING_STATUS, FACILITY_APPROVAL_STATUS, PAYMENT_STATUS } from '../config/constants.js';
 import { getResourceAvailability } from '../services/availability.service.js';
 import { getPlatformOverview, getResourceUtilizationAnalytics } from '../services/analytics.service.js';
 
@@ -40,6 +42,15 @@ export const customerToolDeclarations = [
       {
         name: 'get_personalized_recommendations',
         description: 'Retrieve personalized facility & activity recommendations for the logged-in customer.',
+        parameters: {
+          type: Type.OBJECT,
+          properties: {},
+        },
+      },
+      {
+        name: 'get_my_booking_and_spend_summary',
+        description:
+          'Get the logged-in customer\'s own booking counts, confirmed/pending bookings, membership spending, and total amount spent in INR.',
         parameters: {
           type: Type.OBJECT,
           properties: {},
@@ -216,6 +227,107 @@ export const getPersonalizedRecommendationsTool = async (user) => {
   return scored;
 };
 
+export const getCustomerBookingAndSpendSummaryTool = async (user) => {
+  if (!user?._id) {
+    return {
+      totalBookingsCount: 0,
+      confirmedBookingsCount: 0,
+      pendingBookingsCount: 0,
+      cancelledBookingsCount: 0,
+      totalSpentOnBookingsInr: 0,
+      totalSpentOnMembershipsInr: 0,
+      totalSpentOverallInr: 0,
+      pendingPaymentInr: 0,
+      recentBookings: [],
+    };
+  }
+
+  const [bookings, paidPayments, activeMemberships] = await Promise.all([
+    Booking.find({ customerId: user._id })
+      .populate('facilityId', 'name address.area')
+      .populate('resourceId', 'name')
+      .sort({ createdAt: -1 })
+      .lean(),
+    Payment.find({ customerId: user._id, status: PAYMENT_STATUS.PAID }).lean(),
+    UserMembership.find({
+      customerId: user._id,
+      status: 'active',
+      expiresAt: { $gt: new Date() },
+    })
+      .populate('planId', 'name discountPercent')
+      .lean(),
+  ]);
+
+  const paidBookingIds = new Set();
+  let totalSpentOnBookingsPaise = 0;
+  let totalSpentOnMembershipsPaise = 0;
+
+  for (const p of paidPayments) {
+    if (p.purpose === 'membership') {
+      totalSpentOnMembershipsPaise += Number(p.amountPaise || 0);
+    } else {
+      totalSpentOnBookingsPaise += Number(p.amountPaise || 0);
+      if (p.bookingId) paidBookingIds.add(String(p.bookingId));
+    }
+  }
+
+  const settledStatuses = new Set([
+    BOOKING_STATUS.CONFIRMED,
+    BOOKING_STATUS.CHECKED_IN,
+    BOOKING_STATUS.COMPLETED,
+  ]);
+
+  let confirmedBookingsCount = 0;
+  let pendingBookingsCount = 0;
+  let cancelledBookingsCount = 0;
+  let pendingPaymentPaise = 0;
+
+  for (const b of bookings) {
+    if (settledStatuses.has(b.status)) {
+      confirmedBookingsCount += 1;
+      if (!paidBookingIds.has(String(b._id))) {
+        totalSpentOnBookingsPaise += Number(b.pricingBreakdown?.finalPaise || 0);
+      }
+    } else if (b.status === BOOKING_STATUS.PENDING_PAYMENT) {
+      pendingBookingsCount += 1;
+      pendingPaymentPaise += Number(b.pricingBreakdown?.finalPaise || 0);
+    } else {
+      cancelledBookingsCount += 1;
+    }
+  }
+
+  const totalSpentOnBookingsInr = Math.round(totalSpentOnBookingsPaise / 100);
+  const totalSpentOnMembershipsInr = Math.round(totalSpentOnMembershipsPaise / 100);
+  const totalSpentOverallInr = Math.round(
+    (totalSpentOnBookingsPaise + totalSpentOnMembershipsPaise) / 100
+  );
+
+  return {
+    customerName: user.fullName || user.email,
+    totalBookingsCount: bookings.length,
+    confirmedBookingsCount,
+    pendingBookingsCount,
+    cancelledBookingsCount,
+    totalSpentOnBookingsInr,
+    totalSpentOnMembershipsInr,
+    totalSpentOverallInr,
+    pendingPaymentInr: Math.round(pendingPaymentPaise / 100),
+    activeMemberships: activeMemberships.map((m) => ({
+      planName: m.planId?.name || 'Membership Pass',
+      discountPercent: m.planId?.discountPercent || 0,
+      expiresAt: m.expiresAt,
+    })),
+    recentBookings: bookings.slice(0, 6).map((b) => ({
+      bookingReference: b.bookingReference,
+      facilityName: b.facilityId?.name || 'Booked Venue',
+      resourceName: b.resourceId?.name || 'Court',
+      status: b.status,
+      amountInr: Math.round(Number(b.pricingBreakdown?.finalPaise || 0) / 100),
+      startAt: b.startAt,
+    })),
+  };
+};
+
 export const executeCustomerTool = async (name, args, user) => {
   if (name === 'search_facilities_and_activities') {
     return searchFacilitiesAndActivitiesTool(args || {});
@@ -225,6 +337,9 @@ export const executeCustomerTool = async (name, args, user) => {
   }
   if (name === 'get_personalized_recommendations') {
     return getPersonalizedRecommendationsTool(user);
+  }
+  if (name === 'get_my_booking_and_spend_summary') {
+    return getCustomerBookingAndSpendSummaryTool(user);
   }
   return { error: `Unknown tool ${name}` };
 };

@@ -5,6 +5,9 @@ import { seedCatalogData } from '../../src/scripts/seedCatalog.js';
 import { provisionSuperAdmin } from '../../src/scripts/seedAdmin.js';
 import { getLastIssuedOtpForTest } from '../../src/services/otp.service.js';
 import { OTP_PURPOSES } from '../../src/models/OtpToken.model.js';
+import { Resource } from '../../src/models/Resource.model.js';
+import { Booking } from '../../src/models/Booking.model.js';
+import { BOOKING_STATUS } from '../../src/config/constants.js';
 import { setAiClientOverride } from '../../src/ai/gemini.client.js';
 
 describe('Phase 6 Gemini AI Intelligence & Security Integration Tests', () => {
@@ -155,5 +158,31 @@ describe('Phase 6 Gemini AI Intelligence & Security Integration Tests', () => {
     expect(recRes.statusCode).toBe(200);
     expect(recRes.body.data.recommendations.length).toBeGreaterThan(0);
     expect(recRes.body.data.recommendations[0].city).toBe('Mumbai');
+  });
+
+  test('Personal spend & booking query returns only the logged-in customer verified spend summary without venue search cards', async () => {
+    const { customerAgent } = await setupActors();
+    const cricketBox = await Resource.findOne({ name: 'Cricket Box Alpha' });
+    const slotStart = new Date(Date.now() + 2 * 86400000);
+    slotStart.setUTCHours(11, 0, 0, 0);
+
+    const bookRes = await customerAgent.post('/api/bookings').send({
+      resourceId: String(cricketBox._id),
+      startAt: slotStart.toISOString(),
+      durationMinutes: 60,
+      participantCount: 10,
+    });
+    expect(bookRes.statusCode).toBe(201);
+    const bookingId = bookRes.body.data.booking._id;
+    await Booking.updateOne({ _id: bookingId }, { $set: { status: BOOKING_STATUS.CONFIRMED } });
+
+    const spendRes = await customerAgent.post('/api/ai/customer/chat').send({
+      message: 'how much i spent on the bookings',
+    });
+    expect(spendRes.statusCode).toBe(200);
+    expect(spendRes.body.data.recommendations).toEqual([]);
+    expect(spendRes.body.data.spendSummary.confirmedBookingsCount).toBe(1);
+    expect(spendRes.body.data.spendSummary.totalSpentOnBookingsInr).toBeGreaterThan(0);
+    expect(spendRes.body.data.reply).toContain('Total Spent on Confirmed Bookings');
   });
 });
