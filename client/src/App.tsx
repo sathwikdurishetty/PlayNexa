@@ -6,6 +6,7 @@ import { ProtectedRoute } from '@/components/auth/ProtectedRoute';
 import { PageTransition, ScrollProgressBar } from '@/components/motion/SkylineMotion';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
+import { BrandSplashOverlay } from '@/components/layout/BrandSplashOverlay';
 import { LandingPage } from '@/pages/LandingPage';
 import { DiscoverPage } from '@/pages/DiscoverPage';
 import { SportsPage } from '@/pages/SportsPage';
@@ -46,6 +47,7 @@ export function App() {
     <BrowserRouter>
       <AuthProvider>
         <ToastProvider>
+          <BrandSplashOverlay />
           <Routes>
             {/* Public Marketplace */}
             <Route path="/" element={<PublicLayout><LandingPage /></PublicLayout>} />
