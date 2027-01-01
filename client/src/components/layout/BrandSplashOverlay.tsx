@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 
 /**
- * 2-second cinematic PlayNexa opening animation shown on initial website load.
- * Skips automatically when returning from Cashfree checkout redirects (?order_id=...).
+ * 2-second architectural opening curtain matched to PlayNexa's inner Ivory (#F5F1E9),
+ * Cream (#EAE3D7), Charcoal (#222321), and Muted Bronze (#A88962) design language.
+ * Parts slide in sequentially from the left, then the backdrop parts open at 1.25s -> 2.0s.
  */
 export function BrandSplashOverlay() {
   const [visible, setVisible] = useState<boolean>(() => {
@@ -13,7 +14,7 @@ export function BrandSplashOverlay() {
     }
     return true;
   });
-  const [fadingOut, setFadingOut] = useState(false);
+  const [parting, setParting] = useState(false);
 
   useEffect(() => {
     if (!visible) return;
@@ -22,14 +23,14 @@ export function BrandSplashOverlay() {
       typeof window !== 'undefined' &&
       window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
 
-    const fadeStartMs = reducedMotion ? 200 : 1500;
+    const partStartMs = reducedMotion ? 150 : 1250;
     const unmountMs = reducedMotion ? 450 : 2000;
 
-    const fadeTimer = window.setTimeout(() => setFadingOut(true), fadeStartMs);
+    const partTimer = window.setTimeout(() => setParting(true), partStartMs);
     const hideTimer = window.setTimeout(() => setVisible(false), unmountMs);
 
     return () => {
-      window.clearTimeout(fadeTimer);
+      window.clearTimeout(partTimer);
       window.clearTimeout(hideTimer);
     };
   }, [visible]);
@@ -40,39 +41,60 @@ export function BrandSplashOverlay() {
     <div
       role="presentation"
       onClick={() => {
-        setFadingOut(true);
-        window.setTimeout(() => setVisible(false), 260);
+        setParting(true);
+        window.setTimeout(() => setVisible(false), 320);
       }}
-      className={`fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden bg-[#070511] px-6 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer ${
-        fadingOut ? 'pointer-events-none scale-[1.03] opacity-0' : 'scale-100 opacity-100'
+      className={`fixed inset-0 z-[100] flex items-center justify-center overflow-hidden cursor-pointer ${
+        parting ? 'pointer-events-none' : ''
       }`}
     >
-      {/* Subtle radial violet stadium aura behind the brand crest */}
+      {/* Split Curtains matching Inner UI (#F5F1E9 Ivory & #EAE3D7 Cream with #A88962 Bronze Seam) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute h-[420px] w-[420px] rounded-full bg-radial from-[#7C3AED]/28 via-[#4C1D95]/12 to-transparent blur-3xl sm:h-[560px] sm:w-[560px]"
+        className={`absolute inset-y-0 left-0 w-1/2 border-r border-[#A88962]/30 bg-[#F5F1E9] transition-transform duration-700 ease-[cubic-bezier(0.77,0,0.175,1)] ${
+          parting ? '-translate-x-full' : 'translate-x-0'
+        }`}
+      />
+      <div
+        aria-hidden="true"
+        className={`absolute inset-y-0 right-0 w-1/2 bg-[#EAE3D7] transition-transform duration-700 ease-[cubic-bezier(0.77,0,0.175,1)] ${
+          parting ? 'translate-x-full' : 'translate-x-0'
+        }`}
       />
 
-      <div className="playnexa-splash-logo relative w-full max-w-[340px] sm:max-w-[460px]">
-        <div className="relative overflow-hidden rounded-3xl shadow-[0_32px_90px_rgba(124,58,237,0.32)]">
+      {/* Part-by-Part Brand Lockup Entering from the Left */}
+      <div
+        className={`relative z-10 mx-4 flex w-full max-w-xl flex-col items-start gap-5 rounded-3xl border border-[#A88962]/35 bg-[#FFFFFF]/95 p-6 shadow-[0_28px_80px_rgba(34,35,33,0.12)] backdrop-blur-md transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:flex-row sm:items-center sm:gap-7 sm:p-8 ${
+          parting ? '-translate-x-8 opacity-0 scale-[0.98]' : 'translate-x-0 opacity-100 scale-100'
+        }`}
+      >
+        {/* Part 1: Brand Emblem */}
+        <div className="playnexa-splash-part-1 shrink-0 overflow-hidden rounded-2xl border border-[#A88962]/45 bg-[#222321] p-1 shadow-[0_14px_34px_rgba(34,35,33,0.18)]">
           <img
             src="/images/playnexa-brand-logo.jpg"
-            alt="PlayNexa — Where Every Game Finds Its Place"
-            className="block h-auto w-full object-contain"
-          />
-          <div
-            aria-hidden="true"
-            className="playnexa-splash-sweep pointer-events-none absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-white/25 to-transparent"
+            alt="PlayNexa Brand Emblem"
+            className="h-24 w-36 rounded-xl object-cover sm:h-28 sm:w-44"
           />
         </div>
 
-        {/* 2-second loading reveal bar */}
-        <div className="mx-auto mt-6 h-[2.5px] w-48 overflow-hidden rounded-full bg-white/15">
-          <div className="playnexa-splash-bar h-full w-full rounded-full bg-gradient-to-r from-[#A855F7] via-[#E9D5FF] to-[#A88962]" />
+        {/* Parts 2 & 3: Staggered Editorial Brand Details */}
+        <div className="min-w-0 flex-1">
+          <div className="playnexa-splash-part-2">
+            <span className="eyebrow">Hyderabad · Verified Sports Spaces</span>
+            <div className="font-display mt-1 text-3xl font-semibold tracking-tight text-[#222321] sm:text-4xl">
+              PlayNexa<span className="text-[#A88962]">.</span>
+            </div>
+          </div>
+
+          <div className="playnexa-splash-part-3 mt-2">
+            <p className="text-xs leading-relaxed text-[#6F6A62] sm:text-sm">
+              Where Every Game <span className="font-medium italic text-[#8C6F4B]">Finds Its Place.</span>
+            </p>
+            <div className="mt-4 h-[2px] w-full overflow-hidden rounded-full bg-[#EAE3D7]">
+              <div className="playnexa-splash-bar h-full w-full rounded-full bg-gradient-to-r from-[#222321] via-[#A88962] to-[#D6BA93]" />
+            </div>
+          </div>
         </div>
-        <p className="mt-3 text-center text-[10px] font-semibold uppercase tracking-[0.26em] text-[#D8B4FE]/75">
-          Entering PlayNexa
-        </p>
       </div>
     </div>
   );
