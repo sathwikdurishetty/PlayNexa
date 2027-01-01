@@ -1,0 +1,64 @@
+{
+  "name": "playnexa",
+  "version": "0.1.0",
+  "description": "PlayNexa — AI-Powered Multi-Sport & Recreational Activity Booking Platform",
+  "type": "module",
+  "main": "backend/src/server.js",
+  "scripts": {
+    "start": "node backend/src/server.js",
+    "dev": "nodemon backend/src/server.js",
+    "dev:client": "npm --prefix client run dev",
+    "build:client": "npm --prefix client run build",
+    "preview": "node backend/src/scripts/startPreview.js",
+    "seed:admin": "node backend/src/scripts/seedAdmin.js",
+    "seed:catalog": "node backend/src/scripts/seedCatalog.js",
+    "seed:hyderabad": "node backend/src/scripts/seedHyderabad.js",
+    "test": "node --no-warnings --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand",
+    "test:watch": "node --no-warnings --experimental-vm-modules node_modules/jest/bin/jest.js --watch"
+  },
+  "keywords": [
+    "playnexa",
+    "sports-booking",
+    "express",
+    "mongodb",
+    "gemini-ai",
+    "cashfree"
+  ],
+  "license": "PROPRIETARY",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "roots": [
+      "<rootDir>/backend/tests"
+    ],
+    "testMatch": [
+      "**/*.test.js"
+    ],
+    "transform": {},
+    "verbose": true
+  },
+  "dependencies": {
+    "@google/genai": "^1.0.0",
+    "bcrypt": "^5.1.1",
+    "cashfree-pg": "^6.0.6",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^8.12.1",
+    "nodemailer": "^6.10.0",
+    "qrcode": "^1.5.4",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "mongodb-memory-server": "^10.1.4",
+    "nodemon": "^3.1.9",
+    "supertest": "^7.0.0"
+  }
+}

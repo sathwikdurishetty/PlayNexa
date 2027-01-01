@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Customer Dashboard — PlayNexa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/base.css" />
+  <link rel="stylesheet" href="/css/layout.css" />
+  <link rel="stylesheet" href="/css/components.css" />
+  <link rel="stylesheet" href="/css/landing.css" />
+</head>
+<body>
+  <div id="site-navbar"></div>
+
+  <main class="container section">
+    <div class="section-header">
+      <div>
+        <p class="eyebrow">Athlete Portal</p>
+        <h1 id="dash-welcome" class="section-title">Welcome Back</h1>
+      </div>
+      <div style="display:flex;gap:var(--space-3);flex-wrap:wrap;">
+        <a href="/pages/facilities.html" class="btn btn-primary">New Booking</a>
+        <a href="/pages/ai-assistant.html" class="btn btn-outline">Ask PlayNexa AI</a>
+      </div>
+    </div>
+
+    <div class="grid-3" style="margin-bottom:var(--space-8);">
+      <div class="panel">
+        <p class="eyebrow">Upcoming Bookings</p>
+        <div id="stat-upcoming" class="metric-value" style="margin-top:var(--space-2);">0</div>
+      </div>
+      <div class="panel">
+        <p class="eyebrow">Active Memberships</p>
+        <div id="stat-memberships" class="metric-value" style="margin-top:var(--space-2);">0</div>
+      </div>
+      <div class="panel">
+        <p class="eyebrow">Unread Notifications</p>
+        <div id="stat-notifications" class="metric-value" style="margin-top:var(--space-2);">0</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <!-- Bookings & QR Access -->
+      <section class="panel" id="bookings">
+        <p class="eyebrow">Reservations &amp; QR Passes</p>
+        <h2 class="font-display" style="font-size:1.65rem;margin-top:var(--space-2);">My Bookings</h2>
+        <div id="my-bookings-list" style="margin-top:var(--space-4);display:flex;flex-direction:column;gap:var(--space-3);">
+          <p class="text-muted">Loading bookings...</p>
+        </div>
+      </section>
+
+      <!-- Profile & Preferences -->
+      <section class="panel" id="profile">
+        <p class="eyebrow">Profile &amp; Preferences</p>
+        <h2 class="font-display" style="font-size:1.65rem;margin-top:var(--space-2);">Athlete Settings</h2>
+        <form id="profile-form" style="margin-top:var(--space-4);display:flex;flex-direction:column;gap:var(--space-4);">
+          <div class="field">
+            <label class="field-label" for="prof-name">Full Name</label>
+            <input class="input" id="prof-name" name="fullName" type="text" required />
+          </div>
+          <div class="field">
+            <label class="field-label" for="prof-phone">Phone</label>
+            <input class="input" id="prof-phone" name="phone" type="tel" />
+          </div>
+          <div class="field">
+            <label class="field-label" for="prof-city">Preferred City</label>
+            <input class="input" id="prof-city" name="city" type="text" placeholder="Bengaluru" />
+          </div>
+          <button type="submit" class="btn btn-primary">Save Preferences</button>
+        </form>
+      </section>
+
+      <!-- Memberships -->
+      <section class="panel" id="memberships">
+        <p class="eyebrow">Plans &amp; Perks</p>
+        <h2 class="font-display" style="font-size:1.65rem;margin-top:var(--space-2);">Memberships</h2>
+        <div id="my-memberships-list" style="margin-top:var(--space-4);display:flex;flex-direction:column;gap:var(--space-3);">
+          <p class="text-muted">Loading memberships...</p>
+        </div>
+      </section>
+
+      <!-- Payments & Notifications -->
+      <section class="panel" id="notifications">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <p class="eyebrow">Activity Feed</p>
+            <h2 class="font-display" style="font-size:1.65rem;margin-top:var(--space-2);">Notifications &amp; Payments</h2>
+          </div>
+          <button id="mark-all-read-btn" type="button" class="btn btn-outline" style="padding:0.45rem 0.9rem;">Mark All Read</button>
+        </div>
+        <div id="my-notifications-list" style="margin-top:var(--space-4);display:flex;flex-direction:column;gap:var(--space-3);">
+          <p class="text-muted">Loading notifications...</p>
+        </div>
+        <hr class="divider" />
+        <p class="eyebrow" style="margin-bottom:var(--space-3);">Recent Payments</p>
+        <div id="my-payments-list" style="display:flex;flex-direction:column;gap:var(--space-3);">
+          <p class="text-muted">Loading payments...</p>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel" style="margin-top:var(--space-8);">
+      <p class="eyebrow">Personalized For You</p>
+      <h2 class="font-display" style="font-size:1.65rem;margin-top:var(--space-2);">Recommended Facilities</h2>
+      <div id="recommended-facilities-grid" class="grid-3" style="margin-top:var(--space-4);"></div>
+    </section>
+  </main>
+
+  <div id="qr-modal-root"></div>
+  <div id="site-footer"></div>
+  <script type="module" src="/js/pages/dashboard.page.js"></script>
+</body>
+</html>

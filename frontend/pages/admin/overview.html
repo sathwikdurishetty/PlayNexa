@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Super Admin Overview — PlayNexa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/base.css" />
+  <link rel="stylesheet" href="/css/components.css" />
+  <link rel="stylesheet" href="/css/layout.css" />
+  <link rel="stylesheet" href="/css/admin.css" />
+</head>
+<body>
+  <div class="admin-shell">
+    <aside id="admin-sidebar" class="admin-sidebar"></aside>
+    <main class="admin-main">
+      <div class="admin-topbar">
+        <div>
+          <p class="eyebrow">Platform Intelligence</p>
+          <h1 class="font-display" style="font-size:2.2rem;">Executive Overview</h1>
+        </div>
+        <a href="/pages/facilities.html" class="btn btn-outline">View Public Site</a>
+      </div>
+
+      <section id="admin-kpi-grid" class="kpi-grid"></section>
+
+      <div class="grid-2">
+        <section class="panel">
+          <p class="eyebrow">Analytics</p>
+          <h2 class="font-display" style="font-size:1.5rem;margin-top:var(--space-2);">Bookings by Category</h2>
+          <div id="chart-categories" class="chart-bars" style="margin-top:var(--space-4);"></div>
+        </section>
+
+        <section class="panel">
+          <p class="eyebrow">AI Super Admin Assistant</p>
+          <h2 class="font-display" style="font-size:1.5rem;margin-top:var(--space-2);">Executive Insights</h2>
+          <form id="admin-ai-form" style="display:flex;gap:var(--space-2);margin-top:var(--space-4);">
+            <input id="admin-ai-query" class="input" type="text" placeholder="Ask: Which sport received the most bookings?" required />
+            <button type="submit" class="btn btn-primary">Ask AI</button>
+          </form>
+          <div id="admin-ai-response" class="panel" style="margin-top:var(--space-4);padding:var(--space-4);min-height:90px;">
+            <p class="text-muted" style="font-size:var(--text-sm);">Ask natural-language questions over live PlayNexa statistics.</p>
+          </div>
+        </section>
+      </div>
+
+      <section class="panel" style="margin-top:var(--space-8);">
+        <p class="eyebrow">Security Trail</p>
+        <h2 class="font-display" style="font-size:1.5rem;margin-top:var(--space-2);margin-bottom:var(--space-4);">Recent Platform Activity</h2>
+        <div id="recent-audit-table" class="data-table-wrap"></div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="/js/pages/admin/overview.page.js"></script>
+</body>
+</html>

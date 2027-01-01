@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PlayNexa — One Platform. Every Sport. Every Experience.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/base.css" />
+  <link rel="stylesheet" href="/css/layout.css" />
+  <link rel="stylesheet" href="/css/components.css" />
+  <link rel="stylesheet" href="/css/landing.css" />
+</head>
+<body>
+  <div id="site-navbar"></div>
+
+  <main>
+    <!-- Hero Section -->
+    <section class="hero-section">
+      <div class="container hero-grid">
+        <div>
+          <p class="eyebrow">PlayNexa · AI-Powered Sports Ecosystem</p>
+          <h1 class="hero-title">One Platform. Every Sport. Every Experience.</h1>
+          <p class="hero-subtitle">
+            Discover floodlit cricket boxes, FIFA-grade football turfs, indoor basketball hardwood, motorsport karting circuits, F1 simulators, and aquatic clubs—booked effortlessly with verified QR access.
+          </p>
+          <div class="hero-actions">
+            <a href="/pages/sports.html" class="btn btn-primary">Explore Sports</a>
+            <a href="/pages/facilities.html" class="btn btn-outline">Explore Facilities</a>
+          </div>
+        </div>
+
+        <aside class="hero-showcase">
+          <p class="eyebrow">Engineered Precision</p>
+          <h2 class="font-display" style="font-size:1.9rem;margin-top:var(--space-2);">
+            Multi-Discipline Reservations Without Friction
+          </h2>
+          <p class="text-champagne" style="margin-top:var(--space-3);font-size:var(--text-sm);">
+            Whether reserving an exclusive court by the hour, a driver seat on a karting heat, or a group football turf, PlayNexa validates real-time capacity atomically.
+          </p>
+          <div class="hero-metrics">
+            <div>
+              <div class="metric-value" id="hero-categories-count">—</div>
+              <div class="metric-label">Sport Disciplines</div>
+            </div>
+            <div>
+              <div class="metric-value" id="hero-facilities-count">—</div>
+              <div class="metric-label">Verified Venues</div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Popular Sports Section -->
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">Disciplines</p>
+            <h2 class="section-title">Popular Sports &amp; Experiences</h2>
+          </div>
+          <a href="/pages/sports.html" class="btn btn-outline">View All Sports</a>
+        </div>
+        <div id="popular-sports-grid" class="grid-3">
+          <div class="panel text-muted">Loading sports categories...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Featured Facilities Section -->
+    <section class="section" style="padding-top:0;">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">Curated Venues</p>
+            <h2 class="section-title">Featured Sports Facilities</h2>
+          </div>
+          <a href="/pages/facilities.html" class="btn btn-outline">Compare Facilities</a>
+        </div>
+        <div id="featured-facilities-grid" class="grid-2">
+          <div class="panel text-muted">Loading featured facilities...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- AI Discovery Section -->
+    <section class="section ai-band">
+      <div class="container grid-2" style="align-items:center;">
+        <div>
+          <p class="eyebrow">PlayNexa Intelligence</p>
+          <h2 class="section-title">Describe Your Game. AI Handles the Search.</h2>
+          <p class="text-champagne" style="margin-top:var(--space-4);">
+            Ask PlayNexa AI in natural language for group availability, budget-matched venues, or personalized recommendations backed by live database availability.
+          </p>
+          <div style="margin-top:var(--space-6);">
+            <a href="/pages/ai-assistant.html" class="btn btn-primary">Launch PlayNexa AI</a>
+          </div>
+        </div>
+        <div class="ai-prompt-preview">
+          <p class="eyebrow">Sample Customer Prompt</p>
+          <p style="margin-top:var(--space-3);font-size:var(--text-lg);color:var(--text-ivory);">
+            “I want to play box cricket this Sunday with 10 friends under ₹1,500.”
+          </p>
+          <hr class="divider" />
+          <p class="text-muted" style="font-size:var(--text-sm);">
+            PlayNexa AI extracts sport, group size, date, and budget—then queries verified facilities and live slots before sending you directly into validated checkout.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- How PlayNexa Works -->
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">Workflow</p>
+            <h2 class="section-title">How PlayNexa Works</h2>
+          </div>
+        </div>
+        <div class="steps-grid">
+          <div class="panel">
+            <div class="step-number">01</div>
+            <h3 class="font-display" style="font-size:1.35rem;margin-top:var(--space-2);">Discover</h3>
+            <p class="text-muted" style="margin-top:var(--space-2);font-size:var(--text-sm);">Explore multi-sport arenas, motorsports tracks, and racquet clubs or query PlayNexa AI.</p>
+          </div>
+          <div class="panel">
+            <div class="step-number">02</div>
+            <h3 class="font-display" style="font-size:1.35rem;margin-top:var(--space-2);">Select Slot or Capacity</h3>
+            <p class="text-muted" style="margin-top:var(--space-2);font-size:var(--text-sm);">Reserve an exclusive court, simulator rig, or individual seat in a timed session.</p>
+          </div>
+          <div class="panel">
+            <div class="step-number">03</div>
+            <h3 class="font-display" style="font-size:1.35rem;margin-top:var(--space-2);">Secure Checkout</h3>
+            <p class="text-muted" style="margin-top:var(--space-2);font-size:var(--text-sm);">Apply eligible facility membership benefits and pay via verified Cashfree checkout.</p>
+          </div>
+          <div class="panel">
+            <div class="step-number">04</div>
+            <h3 class="font-display" style="font-size:1.35rem;margin-top:var(--space-2);">Scan &amp; Play</h3>
+            <p class="text-muted" style="margin-top:var(--space-2);font-size:var(--text-sm);">Receive an encrypted QR pass in your dashboard for instant check-in at the venue.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Membership Promotion -->
+    <section class="section" style="padding-top:0;">
+      <div class="container">
+        <div class="membership-banner">
+          <div>
+            <p class="eyebrow">PlayNexa Memberships</p>
+            <h2 class="section-title">Unlock Priority Access &amp; Member Savings</h2>
+            <p class="text-champagne" style="margin-top:var(--space-3);max-width:620px;">
+              Subscribe to Bronze, Silver, Gold, or Platinum facility plans for automatic booking discounts and member perks across your favourite venues.
+            </p>
+          </div>
+          <a href="/pages/dashboard.html#memberships" class="btn btn-primary">Explore Memberships</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Customer Testimonials -->
+    <section class="section" style="padding-top:0;">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">Community</p>
+            <h2 class="section-title">Trusted by Athletes &amp; Enthusiasts</h2>
+          </div>
+        </div>
+        <div class="grid-3">
+          <article class="editorial-card">
+            <p class="text-champagne">“Finding a floodlit box cricket pitch for 10 people used to take five phone calls. PlayNexa AI found a slot in seconds and QR check-in was seamless.”</p>
+            <div class="card-meta-row"><span>Arjun K.</span><span>Bengaluru</span></div>
+          </article>
+          <article class="editorial-card">
+            <p class="text-champagne">“Booking go-karting heats per driver alongside F1 simulator sessions in one dashboard feels leagues ahead of traditional court apps.”</p>
+            <div class="card-meta-row"><span>Meera R.</span><span>Mumbai</span></div>
+          </article>
+          <article class="editorial-card">
+            <p class="text-champagne">“Zero double-booking surprises and clear cancellation policies. My badminton membership automatically discounts every evening court.”</p>
+            <div class="card-meta-row"><span>Devansh P.</span><span>Hyderabad</span></div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script type="module" src="/js/pages/landing.page.js"></script>
+</body>
+</html>

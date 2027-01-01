@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Memberships &amp; Reviews — PlayNexa Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/base.css" />
+  <link rel="stylesheet" href="/css/components.css" />
+  <link rel="stylesheet" href="/css/layout.css" />
+  <link rel="stylesheet" href="/css/admin.css" />
+</head>
+<body>
+  <div class="admin-shell">
+    <aside id="admin-sidebar" class="admin-sidebar"></aside>
+    <main class="admin-main">
+      <div class="admin-topbar">
+        <div>
+          <p class="eyebrow">Retention &amp; Community</p>
+          <h1 class="font-display" style="font-size:2.2rem;">Memberships &amp; Review Moderation</h1>
+        </div>
+      </div>
+
+      <section class="panel" style="margin-bottom:var(--space-8);">
+        <p class="eyebrow">Create Membership Tier</p>
+        <h2 class="font-display" style="font-size:1.5rem;margin-top:var(--space-2);">New Membership Plan</h2>
+        <form id="create-plan-form" class="grid-2" style="margin-top:var(--space-4);gap:var(--space-3);">
+          <select id="plan-facility-select" class="input" name="facilityId" required></select>
+          <input class="input" name="name" placeholder="Plan Name (e.g. Apex Gold Pass)" required />
+          <select class="input" name="tier" required>
+            <option value="basic">Basic</option>
+            <option value="silver">Silver</option>
+            <option value="gold">Gold</option>
+            <option value="premium">Premium</option>
+          </select>
+          <input class="input" name="priceRupees" type="number" min="0" value="1999" placeholder="Price (₹)" required />
+          <input class="input" name="durationDays" type="number" min="1" value="30" placeholder="Duration (Days)" required />
+          <input class="input" name="discountPercent" type="number" min="0" max="80" value="15" placeholder="Discount (%)" required />
+          <button type="submit" class="btn btn-primary" style="grid-column:1 / -1;">Publish Plan</button>
+        </form>
+      </section>
+
+      <section class="panel" style="margin-bottom:var(--space-8);">
+        <h2 class="font-display" style="font-size:1.5rem;margin-bottom:var(--space-4);">Membership Plans</h2>
+        <div id="admin-plans-table" class="data-table-wrap"></div>
+      </section>
+
+      <section class="panel">
+        <h2 class="font-display" style="font-size:1.5rem;margin-bottom:var(--space-4);">Customer Reviews</h2>
+        <div id="admin-reviews-table" class="data-table-wrap"></div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="/js/pages/admin/memberships.page.js"></script>
+</body>
+</html>

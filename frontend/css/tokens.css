@@ -1,0 +1,65 @@
+:root {
+  /* Core Surfaces */
+  --bg-void: #09090B;
+  --bg-charcoal: #121216;
+  --bg-surface: #19191F;
+  --bg-surface-hover: #212129;
+  --bg-ivory: #F5F2EB;
+
+  /* Text Hierarchy */
+  --text-ivory: #F5F2EB;
+  --text-champagne: #D6C7B2;
+  --text-muted: #8E8A84;
+  --text-dark: #111114;
+
+  /* Brand Accents */
+  --accent-bronze: #B88E56;
+  --accent-bronze-hover: #CCA36B;
+  --accent-bronze-subtle: rgba(184, 142, 86, 0.14);
+
+  /* Semantic Status */
+  --status-success: #4E9A6F;
+  --status-warning: #C9974A;
+  --status-danger: #C25A5A;
+
+  /* Borders & Hairlines */
+  --border-hairline: rgba(214, 199, 178, 0.14);
+  --border-strong: rgba(214, 199, 178, 0.28);
+  --border-bronze: rgba(184, 142, 86, 0.45);
+
+  /* Typography */
+  --font-display: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.875rem;
+  --text-3xl: 2.5rem;
+  --text-hero: clamp(2.5rem, 5vw, 4.5rem);
+
+  /* Spacing Scale */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-24: 6rem;
+
+  /* Layout & Radii */
+  --container-max: 1280px;
+  --container-narrow: 460px;
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+
+  /* Elevation & Motion */
+  --shadow-panel: 0 20px 50px rgba(0, 0, 0, 0.55);
+  --transition-fast: 160ms cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-base: 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}

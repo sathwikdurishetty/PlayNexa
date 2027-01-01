@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Catalog &amp; Facilities — PlayNexa Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/base.css" />
+  <link rel="stylesheet" href="/css/components.css" />
+  <link rel="stylesheet" href="/css/layout.css" />
+  <link rel="stylesheet" href="/css/admin.css" />
+</head>
+<body>
+  <div class="admin-shell">
+    <aside id="admin-sidebar" class="admin-sidebar"></aside>
+    <main class="admin-main">
+      <div class="admin-topbar">
+        <div>
+          <p class="eyebrow">Supply Management</p>
+          <h1 class="font-display" style="font-size:2.2rem;">Facilities, Sports &amp; Resources</h1>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:var(--space-8);">
+        <!-- Create Sports Category -->
+        <section class="panel">
+          <p class="eyebrow">Dynamic Taxonomy</p>
+          <h2 class="font-display" style="font-size:1.5rem;margin-top:var(--space-2);">Add Sports Category</h2>
+          <form id="create-category-form" style="display:flex;flex-direction:column;gap:var(--space-3);margin-top:var(--space-4);">
+            <input class="input" name="name" placeholder="Category Name (e.g. Padel)" required />
+            <input class="input" name="description" placeholder="Short description" />
+            <button type="submit" class="btn btn-primary">Create Category</button>
+          </form>
+        </section>
+
+        <!-- Create Facility -->
+        <section class="panel">
+          <p class="eyebrow">Partner Venue</p>
+          <h2 class="font-display" style="font-size:1.5rem;margin-top:var(--space-2);">Add Facility</h2>
+          <form id="create-facility-form" style="display:flex;flex-direction:column;gap:var(--space-3);margin-top:var(--space-4);">
+            <input class="input" name="name" placeholder="Facility Name" required />
+            <input class="input" name="line1" placeholder="Street Address" required />
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-3);">
+              <input class="input" name="city" placeholder="City" required />
+              <input class="input" name="state" placeholder="State" required />
+            </div>
+            <button type="submit" class="btn btn-primary">Create Facility</button>
+          </form>
+        </section>
+
+        <!-- Create Activity -->
+        <section class="panel">
+          <p class="eyebrow">Facility Offering</p>
+          <h2 class="font-display" style="font-size:1.5rem;margin-top:var(--space-2);">Add Activity</h2>
+          <form id="create-activity-form" style="display:flex;flex-direction:column;gap:var(--space-3);margin-top:var(--space-4);">
+            <select id="act-facility-select" class="input" name="facilityId" required></select>
+            <select id="act-category-select" class="input" name="categoryId" required></select>
+            <input class="input" name="name" placeholder="Activity Name (e.g. Go-Karting Sprint)" required />
+            <select class="input" name="bookingModel" required>
+              <option value="time_slot">Time-Slot Based</option>
+              <option value="fixed_session">Fixed-Duration Session</option>
+              <option value="capacity_session">Capacity-Based Session</option>
+              <option value="participant_based">Participant-Based</option>
+              <option value="configurable_session">Configurable Session</option>
+            </select>
+            <button type="submit" class="btn btn-primary">Create Activity</button>
+          </form>
+        </section>
+
+        <!-- Create Resource -->
+        <section class="panel">
+          <p class="eyebrow">Bookable Unit</p>
+          <h2 class="font-display" style="font-size:1.5rem;margin-top:var(--space-2);">Add Resource</h2>
+          <form id="create-resource-form" style="display:flex;flex-direction:column;gap:var(--space-3);margin-top:var(--space-4);">
+            <select id="res-activity-select" class="input" name="activityId" required></select>
+            <input class="input" name="name" placeholder="Resource Name (e.g. Sim Rig #03)" required />
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-3);">
+              <input class="input" name="capacity" type="number" min="1" value="1" placeholder="Capacity" required />
+              <input class="input" name="basePriceRupees" type="number" min="0" value="1000" placeholder="Price (₹)" required />
+            </div>
+            <button type="submit" class="btn btn-primary">Create Resource</button>
+          </form>
+        </section>
+      </div>
+
+      <section class="panel" style="margin-bottom:var(--space-8);">
+        <h2 class="font-display" style="font-size:1.5rem;margin-bottom:var(--space-4);">Registered Facilities</h2>
+        <div id="admin-facilities-table" class="data-table-wrap"></div>
+      </section>
+
+      <section class="panel">
+        <h2 class="font-display" style="font-size:1.5rem;margin-bottom:var(--space-4);">Bookable Resources</h2>
+        <div id="admin-resources-table" class="data-table-wrap"></div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="/js/pages/admin/facilities.page.js"></script>
+</body>
+</html>

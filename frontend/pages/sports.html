@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Explore Sports — PlayNexa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/base.css" />
+  <link rel="stylesheet" href="/css/layout.css" />
+  <link rel="stylesheet" href="/css/components.css" />
+  <link rel="stylesheet" href="/css/landing.css" />
+</head>
+<body>
+  <div id="site-navbar"></div>
+
+  <main class="container section">
+    <div class="section-header">
+      <div>
+        <p class="eyebrow">Multi-Sport Catalog</p>
+        <h1 class="section-title">Explore Sports &amp; Activities</h1>
+      </div>
+      <div style="display:flex;gap:var(--space-3);flex-wrap:wrap;">
+        <input id="activity-search" class="input" style="min-width:240px;" type="search" placeholder="Search cricket, karting, turf..." />
+        <select id="category-filter" class="input" style="min-width:190px;">
+          <option value="">All Categories</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="categories-strip" style="display:flex;gap:var(--space-3);flex-wrap:wrap;margin-bottom:var(--space-8);"></div>
+    <div id="activities-grid" class="grid-3">
+      <div class="panel text-muted">Loading activities...</div>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+  <script type="module" src="/js/pages/sports.page.js"></script>
+</body>
+</html>

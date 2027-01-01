@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Facility Details — PlayNexa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/base.css" />
+  <link rel="stylesheet" href="/css/layout.css" />
+  <link rel="stylesheet" href="/css/components.css" />
+  <link rel="stylesheet" href="/css/landing.css" />
+</head>
+<body>
+  <div id="site-navbar"></div>
+
+  <main class="container section">
+    <div id="facility-hero" class="panel-elevated">
+      <p class="text-muted">Loading facility profile...</p>
+    </div>
+
+    <section style="margin-top:var(--space-12);">
+      <div class="section-header">
+        <div>
+          <p class="eyebrow">Activities &amp; Bookable Resources</p>
+          <h2 class="section-title">Select Discipline &amp; Reserve</h2>
+        </div>
+      </div>
+      <div id="facility-resources-grid" class="grid-2"></div>
+    </section>
+
+    <!-- Booking Slot Widget Host (wired in Phase 5) -->
+    <section id="booking-engine-section" class="panel-elevated" style="margin-top:var(--space-12);display:none;">
+      <p class="eyebrow">Live Availability &amp; Booking</p>
+      <h2 id="booking-resource-title" class="font-display" style="font-size:1.9rem;margin-top:var(--space-2);"></h2>
+      <div id="booking-widget-mount" style="margin-top:var(--space-6);"></div>
+    </section>
+
+    <section style="margin-top:var(--space-12);">
+      <div class="section-header">
+        <div>
+          <p class="eyebrow">Verified Reviews</p>
+          <h2 class="section-title">Customer Feedback</h2>
+        </div>
+      </div>
+      <div id="facility-reviews-grid" class="grid-2"></div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+  <script type="module" src="/js/pages/facility-detail.page.js"></script>
+</body>
+</html>

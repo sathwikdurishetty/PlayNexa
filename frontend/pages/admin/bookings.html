@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bookings, QR &amp; Payments — PlayNexa Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/base.css" />
+  <link rel="stylesheet" href="/css/components.css" />
+  <link rel="stylesheet" href="/css/layout.css" />
+  <link rel="stylesheet" href="/css/admin.css" />
+</head>
+<body>
+  <div class="admin-shell">
+    <aside id="admin-sidebar" class="admin-sidebar"></aside>
+    <main class="admin-main">
+      <div class="admin-topbar">
+        <div>
+          <p class="eyebrow">Operations &amp; Verification</p>
+          <h1 class="font-display" style="font-size:2.2rem;">Bookings, QR Check-In &amp; Payments</h1>
+        </div>
+      </div>
+
+      <section class="panel" style="margin-bottom:var(--space-8);">
+        <p class="eyebrow">Venue Access Control</p>
+        <h2 class="font-display" style="font-size:1.5rem;margin-top:var(--space-2);">Verify Booking QR Credential</h2>
+        <form id="qr-verify-form" style="display:flex;gap:var(--space-3);flex-wrap:wrap;margin-top:var(--space-4);">
+          <input id="qr-payload-input" class="input" style="flex:1;min-width:260px;" placeholder="Paste scanned QR JSON/token string..." required />
+          <button type="submit" class="btn btn-primary">Verify &amp; Check In</button>
+        </form>
+        <div id="qr-verify-result" style="margin-top:var(--space-4);"></div>
+      </section>
+
+      <section class="panel" style="margin-bottom:var(--space-8);">
+        <h2 class="font-display" style="font-size:1.5rem;margin-bottom:var(--space-4);">All Platform Bookings</h2>
+        <div id="admin-bookings-table" class="data-table-wrap"></div>
+      </section>
+
+      <section class="panel">
+        <h2 class="font-display" style="font-size:1.5rem;margin-bottom:var(--space-4);">Payments &amp; Refunds</h2>
+        <div id="admin-payments-table" class="data-table-wrap"></div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="/js/pages/admin/bookings.page.js"></script>
+</body>
+</html>

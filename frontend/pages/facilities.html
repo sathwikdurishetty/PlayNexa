@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Explore Facilities — PlayNexa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/base.css" />
+  <link rel="stylesheet" href="/css/layout.css" />
+  <link rel="stylesheet" href="/css/components.css" />
+  <link rel="stylesheet" href="/css/landing.css" />
+</head>
+<body>
+  <div id="site-navbar"></div>
+
+  <main class="container section">
+    <div class="section-header">
+      <div>
+        <p class="eyebrow">Verified Venues</p>
+        <h1 class="section-title">Facilities &amp; Arenas</h1>
+      </div>
+      <form id="facility-filter-form" style="display:flex;gap:var(--space-3);flex-wrap:wrap;">
+        <input id="fac-search" class="input" style="min-width:220px;" type="search" placeholder="Search arena or area..." />
+        <input id="fac-city" class="input" style="width:160px;" type="text" placeholder="City (e.g. Bengaluru)" />
+        <select id="fac-category" class="input" style="min-width:170px;">
+          <option value="">All Sports</option>
+        </select>
+        <button type="submit" class="btn btn-primary">Filter</button>
+      </form>
+    </div>
+
+    <div id="facilities-grid" class="grid-2">
+      <div class="panel text-muted">Loading facilities...</div>
+    </div>
+
+    <section id="compare-section" class="panel" style="margin-top:var(--space-12);display:none;">
+      <div class="section-header" style="margin-bottom:var(--space-4);">
+        <div>
+          <p class="eyebrow">Side-by-Side Comparison</p>
+          <h2 class="font-display" style="font-size:1.75rem;">Facility Comparison</h2>
+        </div>
+        <button id="clear-compare-btn" type="button" class="btn btn-outline">Clear</button>
+      </div>
+      <div id="compare-grid" class="grid-2"></div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+  <script type="module" src="/js/pages/facilities.page.js"></script>
+</body>
+</html>

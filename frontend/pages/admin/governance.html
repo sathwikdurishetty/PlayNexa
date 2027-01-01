@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Governance &amp; Settings — PlayNexa Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/base.css" />
+  <link rel="stylesheet" href="/css/components.css" />
+  <link rel="stylesheet" href="/css/layout.css" />
+  <link rel="stylesheet" href="/css/admin.css" />
+</head>
+<body>
+  <div class="admin-shell">
+    <aside id="admin-sidebar" class="admin-sidebar"></aside>
+    <main class="admin-main">
+      <div class="admin-topbar">
+        <div>
+          <p class="eyebrow">Governance</p>
+          <h1 class="font-display" style="font-size:2.2rem;">Customers, Audit Logs &amp; Settings</h1>
+        </div>
+      </div>
+
+      <section class="panel" style="margin-bottom:var(--space-8);">
+        <p class="eyebrow">Global Configuration</p>
+        <h2 class="font-display" style="font-size:1.5rem;margin-top:var(--space-2);">Platform Settings</h2>
+        <form id="platform-settings-form" class="grid-2" style="margin-top:var(--space-4);gap:var(--space-4);">
+          <div class="field">
+            <label class="field-label" for="set-name">Platform Name</label>
+            <input id="set-name" class="input" name="platformName" required />
+          </div>
+          <div class="field">
+            <label class="field-label" for="set-email">Support Email</label>
+            <input id="set-email" class="input" name="supportEmail" type="email" required />
+          </div>
+          <div class="field">
+            <label class="field-label" for="set-hold">Default Booking Hold (Minutes)</label>
+            <input id="set-hold" class="input" name="defaultHoldMinutes" type="number" min="5" max="30" required />
+          </div>
+          <div class="field">
+            <label class="field-label" for="set-tax">Tax (%)</label>
+            <input id="set-tax" class="input" name="taxPercent" type="number" min="0" max="30" step="0.5" required />
+          </div>
+          <button type="submit" class="btn btn-primary" style="grid-column:1 / -1;">Save Platform Settings</button>
+        </form>
+      </section>
+
+      <section class="panel" style="margin-bottom:var(--space-8);">
+        <h2 class="font-display" style="font-size:1.5rem;margin-bottom:var(--space-4);">Registered Customers</h2>
+        <div id="admin-customers-table" class="data-table-wrap"></div>
+      </section>
+
+      <section class="panel">
+        <h2 class="font-display" style="font-size:1.5rem;margin-bottom:var(--space-4);">Immutable Audit Logs</h2>
+        <div id="admin-audit-table" class="data-table-wrap"></div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="/js/pages/admin/governance.page.js"></script>
+</body>
+</html>

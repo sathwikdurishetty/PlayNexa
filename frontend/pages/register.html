@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Create Account — PlayNexa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/base.css" />
+  <link rel="stylesheet" href="/css/auth.css" />
+</head>
+<body data-auth-mode="customer-register">
+  <div class="auth-shell">
+    <aside class="auth-atmosphere">
+      <a href="/" class="brand-mark">
+        <span class="brand-name">PLAYNEXA<span class="brand-dot">.</span></span>
+      </a>
+      <div class="auth-atmosphere-copy">
+        <p class="eyebrow">Join PlayNexa</p>
+        <h1>Discover Venues Engineered for Every Discipline.</h1>
+        <p>Create your verified athlete profile to unlock AI activity discovery, instant reservations, and digital QR passes.</p>
+      </div>
+      <p class="text-muted" style="font-size: var(--text-xs);">Email OTP verification required before first booking.</p>
+    </aside>
+
+    <main class="auth-panel-wrap">
+      <section class="auth-card">
+        <div class="auth-card-header">
+          <p class="eyebrow">New Membership</p>
+          <h2 id="register-heading">Create your account</h2>
+          <p id="register-subheading">Verify your email with a 6-digit OTP to activate access.</p>
+        </div>
+
+        <div id="auth-alert" class="auth-alert" role="alert"></div>
+
+        <form id="register-form" class="auth-form">
+          <div class="field">
+            <label class="field-label" for="fullName">Full Name</label>
+            <input class="input" id="fullName" name="fullName" type="text" autocomplete="name" placeholder="Aarav Mehta" required />
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="email">Email Address</label>
+            <input class="input" id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required />
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="phone">Phone Number (Optional)</label>
+            <input class="input" id="phone" name="phone" type="tel" autocomplete="tel" placeholder="+91 98765 43210" />
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="password">Password</label>
+            <input class="input" id="password" name="password" type="password" autocomplete="new-password" placeholder="Min 8 chars, upper, lower & number" required />
+          </div>
+
+          <button type="submit" class="btn btn-primary auth-submit">Create Account</button>
+        </form>
+
+        <form id="otp-form" class="auth-form is-hidden">
+          <div class="field">
+            <label class="field-label" for="otpCode">6-Digit Verification OTP</label>
+            <input class="input" id="otpCode" name="otp" type="text" inputmode="numeric" pattern="\d{6}" maxlength="6" placeholder="123456" required />
+          </div>
+          <button type="submit" class="btn btn-primary auth-submit">Verify Email</button>
+          <button type="button" id="resend-otp-btn" class="btn btn-outline auth-submit">Resend Code</button>
+        </form>
+
+        <div class="auth-links">
+          <span>Already registered?</span>
+          <a href="/pages/login.html">Sign in</a>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="/js/pages/auth.page.js"></script>
+</body>
+</html>
