@@ -61,12 +61,21 @@ describe('Phase 2 Authentication & Security Integration Tests', () => {
     const otpCode = getLastIssuedOtpForTest(customerPayload.email, OTP_PURPOSES.EMAIL_VERIFY);
     expect(otpCode).toMatch(/^\d{6}$/);
 
-    const verifyRes = await request(app).post('/api/auth/verify-otp').send({
+    const verifyAgent = request.agent(app);
+    const verifyRes = await verifyAgent.post('/api/auth/verify-otp').send({
       email: customerPayload.email,
       otp: otpCode,
     });
     expect(verifyRes.statusCode).toBe(200);
     expect(verifyRes.body.data.user.isEmailVerified).toBe(true);
+    expect(verifyRes.body.data.authenticated).toBe(true);
+    expect(verifyRes.headers['set-cookie'].some((c) => c.startsWith('pn_access='))).toBe(true);
+    expect(verifyRes.headers['set-cookie'].some((c) => c.startsWith('pn_refresh='))).toBe(true);
+
+    // Newly verified customer is already signed in directly without needing a second login
+    const directMeRes = await verifyAgent.get('/api/users/me');
+    expect(directMeRes.statusCode).toBe(200);
+    expect(directMeRes.body.data.user.email).toBe(customerPayload.email);
 
     // Login sets HttpOnly cookies and allows /api/users/me
     const agent = request.agent(app);

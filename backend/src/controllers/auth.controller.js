@@ -33,8 +33,20 @@ export const register = asyncHandler(async (req, res) => {
 });
 
 export const verifyEmail = asyncHandler(async (req, res) => {
-  const user = await authService.verifyEmailOtp(req.body, getRequestContext(req));
-  return ApiResponse.ok(res, { user }, 'Email verified successfully. You can now log in.');
+  const { user, authenticated, accessToken, refreshToken } = await authService.verifyEmailOtp(
+    req.body,
+    getRequestContext(req)
+  );
+  if (authenticated && accessToken && refreshToken) {
+    attachAuthCookies(res, { accessToken, refreshToken });
+  }
+  return ApiResponse.ok(
+    res,
+    { user, authenticated: Boolean(authenticated) },
+    authenticated
+      ? 'Email verified and signed in successfully.'
+      : 'Email verified successfully. Awaiting facility owner approval.'
+  );
 });
 
 export const resendOtp = asyncHandler(async (req, res) => {

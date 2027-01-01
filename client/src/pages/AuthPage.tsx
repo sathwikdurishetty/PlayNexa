@@ -12,7 +12,7 @@ type RegisterTrack = 'customer' | 'owner';
 export function AuthPage({ mode }: { mode: AuthMode }) {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { refreshUser } = useAuth();
+  const { user, loading: authLoading, refreshUser } = useAuth();
   const errorRef = useRef<HTMLDivElement>(null);
 
   const [alert, setAlert] = useState<{ type: 'error' | 'success'; message: string } | null>(null);
@@ -83,6 +83,18 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
     return defaultDashboard;
   };
 
+  useEffect(() => {
+    if (
+      !authLoading &&
+      user &&
+      step === 'form' &&
+      !submitting &&
+      (mode === 'login' || mode === 'register' || mode === 'staff-register')
+    ) {
+      navigate(resolvePostLoginRoute(user.role), { replace: true });
+    }
+  }, [authLoading, user, step, submitting, mode]);
+
   const handleOtpChange = (index: number, raw: string) => {
     const digit = raw.replace(/\D/g, '').slice(-1);
     const next = [...otpDigits];
@@ -115,7 +127,7 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
       });
       await refreshUser();
       const role = res.data?.user?.role || 'customer';
-      navigate(resolvePostLoginRoute(role));
+      navigate(resolvePostLoginRoute(role), { replace: true });
     } catch (err) {
       showError(err instanceof Error ? err.message : 'Sign in failed');
     } finally {
@@ -204,25 +216,27 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
     setAlert(null);
     setSubmitting(true);
     try {
-      await apiRequest('/api/auth/verify-otp', {
+      const verifyRes = await apiRequest<{
+        user?: { role?: string };
+        authenticated?: boolean;
+      }>('/api/auth/verify-otp', {
         method: 'POST',
         body: { email: email.trim(), otp: otpDigits.join('') },
       });
 
-      if (mode === 'staff-register') {
+      const verifiedRole = verifyRes.data?.user?.role;
+      if (mode === 'staff-register' || verifiedRole === 'facility_staff' || verifiedRole === 'staff') {
         setStep('pending_approval');
         setAlert(null);
         return;
       }
 
-      setAlert({
-        type: 'success',
-        message:
-          registerTrack === 'owner'
-            ? 'Business account verified! Redirecting to Sign In...'
-            : 'Email verified! Redirecting to Sign In...',
-      });
-      window.setTimeout(() => navigate('/login'), 900);
+      const sessionUser = await refreshUser();
+      const finalRole =
+        sessionUser?.role ||
+        verifiedRole ||
+        (registerTrack === 'owner' ? 'facility_owner' : 'customer');
+      navigate(resolvePostLoginRoute(finalRole), { replace: true });
     } catch (err) {
       showError(err instanceof Error ? err.message : 'Invalid OTP');
     } finally {

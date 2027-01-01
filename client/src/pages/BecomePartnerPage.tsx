@@ -101,14 +101,16 @@ export function BecomePartnerPage() {
     e.preventDefault();
     setSubmitting(true);
     try {
-      await apiRequest('/api/auth/verify-otp', {
+      const verifyRes = await apiRequest<{ authenticated?: boolean }>('/api/auth/verify-otp', {
         method: 'POST',
         body: { email: ownerEmail.trim(), otp: otp.trim() },
       });
-      await apiRequest('/api/auth/login', {
-        method: 'POST',
-        body: { email: ownerEmail.trim(), password: ownerPassword },
-      });
+      if (!verifyRes.data?.authenticated) {
+        await apiRequest('/api/auth/login', {
+          method: 'POST',
+          body: { email: ownerEmail.trim(), password: ownerPassword },
+        });
+      }
       await refreshUser();
       setAuthStep('facility');
       showToast('Partner account verified and signed in', 'success');

@@ -100,6 +100,14 @@ export const verifyEmailOtp = async ({ email, otp }, context = {}) => {
   });
 
   user.isEmailVerified = true;
+
+  const canDirectLogin =
+    user.isActive &&
+    [ROLES.CUSTOMER, ROLES.FACILITY_OWNER, ROLES.FACILITY_MANAGER].includes(user.role);
+
+  if (canDirectLogin) {
+    user.lastLoginAt = new Date();
+  }
   await user.save();
 
   await dispatchNotification({
@@ -121,7 +129,21 @@ export const verifyEmailOtp = async ({ email, otp }, context = {}) => {
     userAgent: context.userAgent,
   });
 
-  return user.toJSON();
+  if (canDirectLogin) {
+    const tokens = await createSessionTokens({ user, context });
+    return {
+      user: user.toJSON(),
+      authenticated: true,
+      ...tokens,
+    };
+  }
+
+  return {
+    user: user.toJSON(),
+    authenticated: false,
+    accessToken: null,
+    refreshToken: null,
+  };
 };
 
 export const resendEmailVerificationOtp = async ({ email }) => {
