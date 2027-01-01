@@ -140,19 +140,31 @@ const resolveBookingContextAndPricing = async ({
       ? unitPricePaise * participantCount * slotMultiplier
       : unitPricePaise * slotMultiplier;
 
+  // Multi-hour promotional offer: 30% off base court price for bookings >= 2 hours (120+ mins)
+  const durationOfferPercent = effectiveDuration >= 120 ? 30 : 0;
+  const durationOfferPaise = durationOfferPercent
+    ? Math.round((basePaise * durationOfferPercent) / 100)
+    : 0;
+  const afterDurationOfferPaise = Math.max(basePaise - durationOfferPaise, 0);
+
   const membership = await getActiveMembershipBenefit({
     customerId,
     facilityId: facility._id,
     categoryId: activity.categoryId,
   });
 
-  const discountPaise = membership
-    ? Math.round((basePaise * membership.discountPercent) / 100)
+  const membershipDiscountPaise = membership
+    ? Math.round((afterDurationOfferPaise * membership.discountPercent) / 100)
     : 0;
-  const taxablePaise = Math.max(basePaise - discountPaise, 0);
+  const discountPaise = durationOfferPaise + membershipDiscountPaise;
+  const courtSubtotalPaise = Math.max(basePaise - discountPaise, 0);
+
+  const platformFeePercent = settings?.platformFeePercent ?? 0;
+  const platformFeePaise = Math.round((courtSubtotalPaise * platformFeePercent) / 100);
+  const taxablePaise = courtSubtotalPaise + platformFeePaise;
   const taxPercent = settings?.taxPercent ?? 0;
   const taxPaise = Math.round((taxablePaise * taxPercent) / 100);
-  const finalPaise = taxablePaise + taxPaise;
+  const finalPaise = courtSubtotalPaise + platformFeePaise + taxPaise;
 
   return {
     resource,
@@ -168,7 +180,13 @@ const resolveBookingContextAndPricing = async ({
     pricingBreakdown: {
       unitPricePaise,
       basePaise,
+      durationOfferPercent,
+      durationOfferPaise,
+      membershipDiscountPaise,
       discountPaise,
+      platformFeePercent,
+      platformFeePaise,
+      taxPercent,
       taxPaise,
       finalPaise,
       currency: resource.pricing.currency || 'INR',

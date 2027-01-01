@@ -71,7 +71,13 @@ const bookingSchema = new mongoose.Schema(
     pricingBreakdown: {
       unitPricePaise: { type: Number, required: true, min: 0 },
       basePaise: { type: Number, required: true, min: 0 },
+      durationOfferPercent: { type: Number, min: 0, max: 100, default: 0 },
+      durationOfferPaise: { type: Number, min: 0, default: 0 },
+      membershipDiscountPaise: { type: Number, min: 0, default: 0 },
       discountPaise: { type: Number, required: true, min: 0, default: 0 },
+      platformFeePercent: { type: Number, min: 0, max: 30, default: 0 },
+      platformFeePaise: { type: Number, min: 0, default: 0 },
+      taxPercent: { type: Number, min: 0, max: 30, default: 0 },
       taxPaise: { type: Number, required: true, min: 0, default: 0 },
       finalPaise: { type: Number, required: true, min: 0 },
       currency: { type: String, default: 'INR' },

@@ -6,6 +6,7 @@ import { getLastIssuedOtpForTest } from '../../src/services/otp.service.js';
 import { OTP_PURPOSES } from '../../src/models/OtpToken.model.js';
 import { Resource } from '../../src/models/Resource.model.js';
 import { Booking } from '../../src/models/Booking.model.js';
+import { PlatformSetting } from '../../src/models/PlatformSetting.model.js';
 import { releaseExpiredHolds } from '../../src/services/booking.service.js';
 import { computeSlotUnitPricePaise } from '../../src/utils/time.util.js';
 
@@ -170,5 +171,79 @@ describe('Phase 5 Flexible Booking Engine & Concurrency Integration Tests', () =
       participantCount: 1,
     });
     expect(afterExpiry.statusCode).toBe(201);
+  });
+
+  test('Multi-hour (2hr/3hr) booking applies 30% offer, platform fee, GST, and locks consecutive slots', async () => {
+    await seedCatalogData();
+    const cricketBox = await Resource.findOne({ name: 'Cricket Box Alpha' });
+    await Resource.updateOne({ _id: cricketBox._id }, { $set: { allowedDurations: [60, 120, 180] } });
+    await PlatformSetting.create({
+      key: 'global',
+      platformFeePercent: 5,
+      taxPercent: 18,
+    });
+
+    const [agentA, agentB] = await Promise.all([
+      registerAndLogin('multiA@playnexa.test', 'Multi A'),
+      registerAndLogin('multiB@playnexa.test', 'Multi B'),
+    ]);
+
+    const slotStart = getFutureUtcSlot(5, 10);
+    const secondHourStart = new Date(slotStart.getTime() + 60 * 60 * 1000);
+
+    // 2-hour (120 mins) quote & booking gets 30% offer + 5% platform fee + 18% GST
+    const quoteRes = await agentA.post('/api/bookings/quote').send({
+      resourceId: String(cricketBox._id),
+      startAt: slotStart.toISOString(),
+      durationMinutes: 120,
+      participantCount: 10,
+    });
+    expect(quoteRes.statusCode).toBe(200);
+    const q = quoteRes.body.data.quote.pricingBreakdown;
+    const expectedUnit = computeSlotUnitPricePaise({ resource: cricketBox, slotStartAt: slotStart });
+    const expectedBase = expectedUnit * 2;
+    const expectedOffer = Math.round((expectedBase * 30) / 100);
+    const expectedSubtotal = expectedBase - expectedOffer;
+    const expectedFee = Math.round((expectedSubtotal * 5) / 100);
+    const expectedGst = Math.round(((expectedSubtotal + expectedFee) * 18) / 100);
+
+    expect(q.basePaise).toBe(expectedBase);
+    expect(q.durationOfferPercent).toBe(30);
+    expect(q.durationOfferPaise).toBe(expectedOffer);
+    expect(q.platformFeePercent).toBe(5);
+    expect(q.platformFeePaise).toBe(expectedFee);
+    expect(q.taxPercent).toBe(18);
+    expect(q.taxPaise).toBe(expectedGst);
+    expect(q.finalPaise).toBe(expectedSubtotal + expectedFee + expectedGst);
+
+    const bookRes = await agentA.post('/api/bookings').send({
+      resourceId: String(cricketBox._id),
+      startAt: slotStart.toISOString(),
+      durationMinutes: 120,
+      participantCount: 10,
+    });
+    expect(bookRes.statusCode).toBe(201);
+    expect(bookRes.body.data.booking.slotKeys.length).toBe(2);
+
+    // Attempting to book the 2nd hour separately conflicts (409)
+    const overlapRes = await agentB.post('/api/bookings').send({
+      resourceId: String(cricketBox._id),
+      startAt: secondHourStart.toISOString(),
+      durationMinutes: 60,
+      participantCount: 10,
+    });
+    expect(overlapRes.statusCode).toBe(409);
+
+    // 3-hour (180 mins) booking at a non-overlapping later slot succeeds
+    const slot3Start = getFutureUtcSlot(5, 13);
+    const book3Res = await agentA.post('/api/bookings').send({
+      resourceId: String(cricketBox._id),
+      startAt: slot3Start.toISOString(),
+      durationMinutes: 180,
+      participantCount: 10,
+    });
+    expect(book3Res.statusCode).toBe(201);
+    expect(book3Res.body.data.booking.slotKeys.length).toBe(3);
+    expect(book3Res.body.data.booking.pricingBreakdown.durationOfferPercent).toBe(30);
   });
 });

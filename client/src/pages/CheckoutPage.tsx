@@ -89,7 +89,18 @@ interface BookingDetail {
   facilityId?: { name?: string };
   resourceId?: { name?: string };
   activityId?: { name?: string };
-  pricingBreakdown: { basePaise: number; discountPaise: number; taxPaise: number; finalPaise: number };
+  pricingBreakdown: {
+    basePaise: number;
+    durationOfferPercent?: number;
+    durationOfferPaise?: number;
+    membershipDiscountPaise?: number;
+    discountPaise: number;
+    platformFeePercent?: number;
+    platformFeePaise?: number;
+    taxPercent?: number;
+    taxPaise: number;
+    finalPaise: number;
+  };
 }
 
 interface MembershipPlan {
@@ -415,22 +426,45 @@ export function CheckoutPage() {
 
               <div className="space-y-2.5 text-sm">
                 <div className="flex justify-between text-[#6F6A62]">
-                  <span>Base Amount</span>
+                  <span>Base Court Amount</span>
                   <span className="font-mono-tabular text-[#222321]">
                     {formatCurrencyINR(booking.pricingBreakdown.basePaise)}
                   </span>
                 </div>
-                {booking.pricingBreakdown.discountPaise > 0 && (
+                {(booking.pricingBreakdown.durationOfferPaise || 0) > 0 && (
+                  <div className="flex justify-between font-medium text-emerald-700">
+                    <span>Multi-Hour Offer ({booking.pricingBreakdown.durationOfferPercent || 30}% Off)</span>
+                    <span className="font-mono-tabular">
+                      -{formatCurrencyINR(booking.pricingBreakdown.durationOfferPaise)}
+                    </span>
+                  </div>
+                )}
+                {(booking.pricingBreakdown.membershipDiscountPaise || 0) > 0 ? (
+                  <div className="flex justify-between text-emerald-700">
+                    <span>Membership Discount</span>
+                    <span className="font-mono-tabular">
+                      -{formatCurrencyINR(booking.pricingBreakdown.membershipDiscountPaise)}
+                    </span>
+                  </div>
+                ) : !(booking.pricingBreakdown.durationOfferPaise || 0) && booking.pricingBreakdown.discountPaise > 0 ? (
                   <div className="flex justify-between text-emerald-700">
                     <span>Membership Discount</span>
                     <span className="font-mono-tabular">
                       -{formatCurrencyINR(booking.pricingBreakdown.discountPaise)}
                     </span>
                   </div>
+                ) : null}
+                {(booking.pricingBreakdown.platformFeePaise || 0) > 0 && (
+                  <div className="flex justify-between text-[#6F6A62]">
+                    <span>Platform Fee ({booking.pricingBreakdown.platformFeePercent || 5}%)</span>
+                    <span className="font-mono-tabular text-[#222321]">
+                      {formatCurrencyINR(booking.pricingBreakdown.platformFeePaise)}
+                    </span>
+                  </div>
                 )}
                 {booking.pricingBreakdown.taxPaise > 0 && (
                   <div className="flex justify-between text-[#6F6A62]">
-                    <span>Taxes</span>
+                    <span>GST ({booking.pricingBreakdown.taxPercent || 18}%)</span>
                     <span className="font-mono-tabular text-[#222321]">
                       {formatCurrencyINR(booking.pricingBreakdown.taxPaise)}
                     </span>

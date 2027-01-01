@@ -9,6 +9,7 @@ import { Facility } from '../models/Facility.model.js';
 import { Activity } from '../models/Activity.model.js';
 import { Resource } from '../models/Resource.model.js';
 import { MembershipPlan } from '../models/MembershipPlan.model.js';
+import { PlatformSetting } from '../models/PlatformSetting.model.js';
 import { logger } from '../utils/logger.js';
 
 export const HYDERABAD_SPORTS = [
@@ -630,9 +631,11 @@ export const seedHyderabadMarketplace = async () => {
               currency: 'INR',
             },
             slotDurationMinutes: resSpec.slotDurationMinutes || 60,
-            allowedDurations: resSpec.allowedDurations || [60],
             maintenanceStatus: 'operational',
             isActive: true,
+          },
+          $set: {
+            allowedDurations: resSpec.allowedDurations || [60, 120, 180],
           },
         },
         { upsert: true, new: true }
@@ -648,6 +651,25 @@ export const seedHyderabadMarketplace = async () => {
       { upsert: true, new: true }
     );
   }
+
+  // 7. Configure Platform Fee (5%) & GST (18%) globally for transparent checkout breakdown
+  await PlatformSetting.findOneAndUpdate(
+    { key: 'global' },
+    {
+      $setOnInsert: {
+        key: 'global',
+        platformName: 'PlayNexa',
+        supportEmail: 'support@playnexa.com',
+        defaultHoldMinutes: 10,
+        defaultCommissionPercent: 10,
+      },
+      $set: {
+        platformFeePercent: 5,
+        taxPercent: 18,
+      },
+    },
+    { upsert: true, new: true }
+  );
 
   return {
     removedNonHydFacilities,

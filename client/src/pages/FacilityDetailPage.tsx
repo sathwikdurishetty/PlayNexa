@@ -59,7 +59,18 @@ interface SlotItem {
 interface QuoteData {
   startAt: string;
   membershipApplied?: { planName: string } | null;
-  pricingBreakdown: { basePaise: number; discountPaise: number; taxPaise: number; finalPaise: number };
+  pricingBreakdown: {
+    basePaise: number;
+    durationOfferPercent?: number;
+    durationOfferPaise?: number;
+    membershipDiscountPaise?: number;
+    discountPaise: number;
+    platformFeePercent?: number;
+    platformFeePaise?: number;
+    taxPercent?: number;
+    taxPaise: number;
+    finalPaise: number;
+  };
 }
 
 export function FacilityDetailPage() {
@@ -372,11 +383,17 @@ export function FacilityDetailPage() {
                 </span>
                 <select
                   value={duration}
-                  onChange={(e) => setDuration(Number(e.target.value))}
+                  onChange={(e) => {
+                    setDuration(Number(e.target.value));
+                    setSelectedStartAt(null);
+                  }}
                   className="mt-1 w-full bg-transparent text-sm text-[#222321] focus:outline-none"
                 >
                   {durations.map((d) => (
-                    <option key={d} value={d}>{d} mins</option>
+                    <option key={d} value={d}>
+                      {d >= 60 && d % 60 === 0 ? `${d / 60} ${d === 60 ? 'hr' : 'hrs'} (${d} mins)` : `${d} mins`}
+                      {d >= 120 ? ' · 30% OFF' : ''}
+                    </option>
                   ))}
                 </select>
               </label>
@@ -396,6 +413,41 @@ export function FacilityDetailPage() {
               </label>
             </div>
 
+            {/* Interactive Duration Pills (Up to 3 hrs with 30% Off Offer on 2+ hrs) */}
+            {durations.length > 1 && (
+              <div className="mt-4 flex flex-wrap items-center gap-2.5 rounded-xl border border-[#A88962]/30 bg-[#F5F1E9]/70 p-3">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6F6A62]">
+                  Session Length:
+                </span>
+                {durations.map((d) => {
+                  const active = duration === d;
+                  const hrsLabel = d >= 60 && d % 60 === 0 ? `${d / 60} ${d === 60 ? 'Hour' : 'Hours'}` : `${d} mins`;
+                  return (
+                    <button
+                      key={d}
+                      type="button"
+                      onClick={() => {
+                        setDuration(d);
+                        setSelectedStartAt(null);
+                      }}
+                      className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-all cursor-pointer ${
+                        active
+                          ? 'border-[#222321] bg-[#222321] text-[#F5F1E9] shadow-sm'
+                          : 'border-[rgba(34,35,33,0.16)] bg-[#FFFFFF] text-[#222321] hover:border-[#A88962]'
+                      }`}
+                    >
+                      <span>{hrsLabel}</span>
+                      {d >= 120 && (
+                        <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold tracking-wide ${active ? 'bg-[#A88962] text-[#FFFFFF]' : 'bg-emerald-100 text-emerald-800'}`}>
+                          30% OFF
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
             <div className="mt-6">
               {slotsLoading ? (
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -409,17 +461,41 @@ export function FacilityDetailPage() {
                 </p>
               ) : (
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                  {slots.map((slot) => {
+                  {slots.map((slot, idx) => {
+                    const stepMinutes = selectedResource.slotDurationMinutes || 60;
+                    const neededBlocks = Math.max(1, Math.round(duration / stepMinutes));
+                    const startMs = new Date(slot.startAt).getTime();
+                    let canBookDuration = true;
+                    let totalBasePaise = 0;
+
+                    for (let k = 0; k < neededBlocks; k += 1) {
+                      const nextSlot = slots[idx + k];
+                      if (
+                        !nextSlot ||
+                        !nextSlot.isAvailable ||
+                        new Date(nextSlot.startAt).getTime() !== startMs + k * stepMinutes * 60 * 1000
+                      ) {
+                        canBookDuration = false;
+                        break;
+                      }
+                      totalBasePaise += nextSlot.unitPricePaise || 0;
+                    }
+
+                    const effectivePricePaise =
+                      duration >= 120
+                        ? Math.round((totalBasePaise * 70) / 100)
+                        : totalBasePaise;
                     const { local } = formatSlotTime(slot.startAt);
                     const isPicked = selectedStartAt === slot.startAt;
+
                     return (
                       <button
                         key={slot.startAt}
                         type="button"
-                        disabled={!slot.isAvailable}
+                        disabled={!canBookDuration}
                         onClick={() => setSelectedStartAt(slot.startAt)}
                         className={`rounded-xl border p-3.5 text-left transition-all ${
-                          !slot.isAvailable
+                          !canBookDuration
                             ? 'cursor-not-allowed border-[rgba(34,35,33,0.08)] bg-[#F5F1E9]/60 opacity-40'
                             : isPicked
                             ? 'cursor-pointer border-[#222321] bg-[#222321] text-[#F5F1E9] shadow-[0_12px_28px_rgba(34,35,33,0.18)]'
@@ -428,14 +504,29 @@ export function FacilityDetailPage() {
                       >
                         <div className="font-mono-tabular text-sm font-semibold">{local}</div>
                         <div className={`font-mono-tabular mt-1 text-xs ${isPicked ? 'text-[#D6BA93]' : 'text-[#6F6A62]'}`}>
-                          {slot.isAvailable
-                            ? isCapacity
-                              ? `${slot.remainingCapacity}/${slot.maxCapacity} left · ${formatCurrencyINR(slot.unitPricePaise)}`
-                              : formatCurrencyINR(slot.unitPricePaise)
-                            : 'Booked'}
+                          {canBookDuration ? (
+                            isCapacity ? (
+                              `${slot.remainingCapacity}/${slot.maxCapacity} left · ${formatCurrencyINR(effectivePricePaise)}`
+                            ) : duration >= 120 ? (
+                              <>
+                                <span>{formatCurrencyINR(effectivePricePaise)}</span>{' '}
+                                <span className="line-through opacity-60">{formatCurrencyINR(totalBasePaise)}</span>
+                              </>
+                            ) : (
+                              formatCurrencyINR(effectivePricePaise)
+                            )
+                          ) : slot.isAvailable ? (
+                            `Needs ${duration / 60}h window`
+                          ) : (
+                            'Booked'
+                          )}
                         </div>
                         <div className={`mt-0.5 text-[10px] uppercase tracking-wider ${isPicked ? 'text-[#EAE3D7]/80' : 'text-[#A7A198]'}`}>
-                          {slot.isAvailable ? `${duration} min · Available` : 'Unavailable'}
+                          {canBookDuration
+                            ? duration >= 120
+                              ? `${duration / 60} hrs · 30% OFF`
+                              : `${duration} min · Available`
+                            : 'Unavailable'}
                         </div>
                       </button>
                     );
@@ -512,16 +603,33 @@ export function FacilityDetailPage() {
                   <span>Court Rate ({duration} min)</span>
                   <span className="font-mono-tabular text-[#222321]">{formatCurrencyINR(quote.pricingBreakdown.basePaise)}</span>
                 </div>
-                {quote.pricingBreakdown.discountPaise > 0 && (
-                  <div className="flex justify-between text-emerald-700">
-                    <span>Membership ({quote.membershipApplied?.planName})</span>
-                    <span className="font-mono-tabular">-{formatCurrencyINR(quote.pricingBreakdown.discountPaise)}</span>
+                {(quote.pricingBreakdown.durationOfferPaise || 0) > 0 && (
+                  <div className="flex justify-between font-medium text-emerald-700">
+                    <span>Multi-Hour Offer ({quote.pricingBreakdown.durationOfferPercent || 30}% Off)</span>
+                    <span className="font-mono-tabular">-{formatCurrencyINR(quote.pricingBreakdown.durationOfferPaise)}</span>
+                  </div>
+                )}
+                {(quote.pricingBreakdown.membershipDiscountPaise ?? quote.pricingBreakdown.discountPaise) > 0 &&
+                  quote.membershipApplied && (
+                    <div className="flex justify-between text-emerald-700">
+                      <span>Membership ({quote.membershipApplied.planName})</span>
+                      <span className="font-mono-tabular">
+                        -{formatCurrencyINR(quote.pricingBreakdown.membershipDiscountPaise ?? quote.pricingBreakdown.discountPaise)}
+                      </span>
+                    </div>
+                  )}
+                {(quote.pricingBreakdown.platformFeePaise || 0) > 0 && (
+                  <div className="flex justify-between text-[#6F6A62]">
+                    <span>Platform Fee ({quote.pricingBreakdown.platformFeePercent || 5}%)</span>
+                    <span className="font-mono-tabular text-[#222321]">
+                      {formatCurrencyINR(quote.pricingBreakdown.platformFeePaise)}
+                    </span>
                   </div>
                 )}
                 {quote.pricingBreakdown.taxPaise > 0 && (
                   <div className="flex justify-between text-[#6F6A62]">
-                    <span>Taxes</span>
-                    <span className="font-mono-tabular">{formatCurrencyINR(quote.pricingBreakdown.taxPaise)}</span>
+                    <span>GST ({quote.pricingBreakdown.taxPercent || 18}%)</span>
+                    <span className="font-mono-tabular text-[#222321]">{formatCurrencyINR(quote.pricingBreakdown.taxPaise)}</span>
                   </div>
                 )}
                 <div className="my-3 h-px bg-[rgba(34,35,33,0.12)]" />

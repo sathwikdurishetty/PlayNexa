@@ -28,6 +28,12 @@ const platformSettingSchema = new mongoose.Schema(
       max: 30,
       default: 0,
     },
+    platformFeePercent: {
+      type: Number,
+      min: 0,
+      max: 20,
+      default: 0,
+    },
     defaultCommissionPercent: {
       type: Number,
       min: 0,

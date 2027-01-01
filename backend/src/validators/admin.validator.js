@@ -19,6 +19,7 @@ export const updatePlatformSettingsSchema = {
       supportEmail: z.string().trim().email().optional(),
       defaultHoldMinutes: z.number().int().min(5).max(30).optional(),
       taxPercent: z.number().min(0).max(30).optional(),
+      platformFeePercent: z.number().min(0).max(20).optional(),
       defaultCommissionPercent: z.number().min(0).max(50).optional(),
       maintenanceBanner: z.string().trim().max(300).optional(),
       aiAssistantEnabled: z.boolean().optional(),
