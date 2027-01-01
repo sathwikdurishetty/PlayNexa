@@ -58,6 +58,7 @@ const envSchema = z
     SMTP_PASS: z.string().optional().default(''),
     SMTP_FROM: z.string().optional().default(''),
     EMAIL_FROM: z.string().default('PlayNexa <no-reply@playnexa.com>'),
+    CRON_SECRET: z.string().optional().default(''),
   })
   .superRefine((data, ctx) => {
     if (data.NODE_ENV === 'production') {

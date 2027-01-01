@@ -29,6 +29,7 @@ import adminRoutes from './routes/admin.routes.js';
 import discoveryRoutes from './routes/discovery.routes.js';
 import partnerRoutes from './routes/partner.routes.js';
 import ownerRoutes from './routes/owner.routes.js';
+import cronRoutes from './routes/cron.routes.js';
 import {
   registerBookingConfirmedHook,
   registerMembershipPaidHook,
@@ -130,6 +131,7 @@ export const createApp = () => {
   app.use('/api/discovery', discoveryRoutes);
   app.use('/api/partner', partnerRoutes);
   app.use('/api/owner', ownerRoutes);
+  app.use('/api/cron', cronRoutes);
 
   // Serve built React SPA when present, otherwise fall back to legacy frontend
   const clientDistDir = path.join(env.projectRoot, 'client', 'dist');
