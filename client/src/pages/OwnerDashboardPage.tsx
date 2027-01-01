@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Building2, CalendarCheck, Plus, QrCode, Users, Wallet } from 'lucide-react';
 import { apiRequest } from '@/lib/api';
@@ -7,6 +7,7 @@ import { formatCurrencyINR, formatDateTime } from '@/lib/formatters';
 import { useToast } from '@/components/ui/ToastProvider';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
+import { QrCheckInScanner } from '@/components/qr/QrCheckInScanner';
 
 interface OwnerOverview {
   kpis: {
@@ -73,9 +74,6 @@ export function OwnerDashboardPage() {
   const [staff, setStaff] = useState<StaffItem[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const [qrInput, setQrInput] = useState('');
-  const [qrResult, setQrResult] = useState<{ ok: boolean; text: string } | null>(null);
-
   const loadOwnerData = useCallback(async () => {
     setLoading(true);
     try {
@@ -95,21 +93,6 @@ export function OwnerDashboardPage() {
   useEffect(() => {
     void loadOwnerData();
   }, [loadOwnerData]);
-
-  const handleQrVerify = async (e: React.FormEvent) => {
-    e.preventDefault();
-    try {
-      const res = await apiRequest<{ bookingReference: string }>('/api/owner/checkins/verify', {
-        method: 'POST',
-        body: { qrPayload: qrInput.trim() },
-      });
-      setQrResult({ ok: true, text: `Verified · ${res.data.bookingReference} Checked In` });
-      setQrInput('');
-      void loadOwnerData();
-    } catch (err) {
-      setQrResult({ ok: false, text: err instanceof Error ? err.message : 'Verification failed' });
-    }
-  };
 
   if (loading || !data) {
     return (
@@ -326,20 +309,13 @@ export function OwnerDashboardPage() {
       )}
 
       {tab === 'checkin' && (
-        <div className="mt-8 max-w-xl rounded-2xl border border-[rgba(34,35,33,0.12)] bg-[#FFFFFF] p-5 sm:p-7">
-          <h2 className="font-display text-2xl font-medium text-[#222321]">Facility QR Check-In Verification</h2>
-          <p className="mt-1 text-sm text-[#6F6A62]">
-            Validates booking passes strictly belonging to your facility and rejects duplicates, expired passes, or passes for other venues.
-          </p>
-          <form onSubmit={handleQrVerify} className="mt-5 flex flex-col gap-3 sm:flex-row">
-            <input required value={qrInput} onChange={(e) => setQrInput(e.target.value)} placeholder="Paste QR payload token..." className="font-mono-tabular flex-1 rounded-xl border border-[rgba(34,35,33,0.18)] bg-[#F5F1E9] px-4 py-2.5 text-sm" />
-            <Button type="submit">Verify Pass</Button>
-          </form>
-          {qrResult && (
-            <div className="mt-4">
-              <Badge tone={qrResult.ok ? 'emerald' : 'danger'}>{qrResult.text}</Badge>
-            </div>
-          )}
+        <div className="mt-8 max-w-2xl">
+          <QrCheckInScanner
+            endpoint="/api/owner/checkins/verify"
+            title="Facility QR Check-In Verification"
+            subtitle="Validates booking passes strictly belonging to your facility via live camera, QR image upload, or manual token."
+            onVerified={() => void loadOwnerData()}
+          />
         </div>
       )}
 

@@ -153,11 +153,15 @@ describe('Phase 8 QR Credentials, Check-In Verification & Memberships Integratio
     expect(tamperedRes.statusCode).toBe(400);
     expect(tamperedRes.body.code).toBe('INVALID_QR_SIGNATURE');
 
-    // Valid Super Admin check-in succeeds
+    // Valid Super Admin check-in succeeds and returns enriched booking details
     const validCheckIn = await adminAgent
       .post('/api/checkins/verify')
-      .send({ qrPayload: qrRes.body.data.qrPayload, ignoreTimeWindow: true });
+      .send({ qrPayload: qrRes.body.data.qrPayload, verificationMethod: 'qr_scan', ignoreTimeWindow: true });
     expect(validCheckIn.statusCode).toBe(200);
+    expect(validCheckIn.body.data.customerName).toBe('Athlete A');
+    expect(validCheckIn.body.data.facilityName).toBe('Apex Arena Bengaluru');
+    expect(validCheckIn.body.data.resourceName).toBe('Cricket Box Alpha');
+    expect(validCheckIn.body.data.verificationMethod).toBe('qr_scan');
 
     // Duplicate check-in scan is strictly blocked
     const dupCheckIn = await adminAgent

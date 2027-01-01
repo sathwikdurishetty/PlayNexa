@@ -1,11 +1,11 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import { Building2, CalendarCheck, QrCode, ShieldCheck } from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
+import { Building2, CalendarCheck, ShieldCheck } from 'lucide-react';
 import { apiRequest } from '@/lib/api';
 import { formatDateTime } from '@/lib/formatters';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/components/ui/ToastProvider';
 import { Badge } from '@/components/ui/Badge';
-import { Button } from '@/components/ui/Button';
+import { QrCheckInScanner } from '@/components/qr/QrCheckInScanner';
 
 interface StaffWorkspace {
   facilities: Array<{
@@ -36,8 +36,6 @@ export function StaffDashboardPage() {
   const { showToast } = useToast();
   const [workspace, setWorkspace] = useState<StaffWorkspace | null>(null);
   const [loading, setLoading] = useState(true);
-  const [qrInput, setQrInput] = useState('');
-  const [qrResult, setQrResult] = useState<{ ok: boolean; text: string } | null>(null);
 
   const loadWorkspace = useCallback(async () => {
     setLoading(true);
@@ -54,21 +52,6 @@ export function StaffDashboardPage() {
   useEffect(() => {
     void loadWorkspace();
   }, [loadWorkspace]);
-
-  const handleQrVerify = async (e: React.FormEvent) => {
-    e.preventDefault();
-    try {
-      const res = await apiRequest<{ bookingReference: string }>('/api/owner/checkins/verify', {
-        method: 'POST',
-        body: { qrPayload: qrInput.trim() },
-      });
-      setQrResult({ ok: true, text: `Verified · ${res.data.bookingReference} Checked In` });
-      setQrInput('');
-      void loadWorkspace();
-    } catch (err) {
-      setQrResult({ ok: false, text: err instanceof Error ? err.message : 'Verification failed' });
-    }
-  };
 
   if (loading || !workspace) {
     return (
@@ -100,39 +83,21 @@ export function StaffDashboardPage() {
             Staff Operations Dashboard
           </h1>
           <p className="mt-1 text-sm text-[#6F6A62]">
-            Signed in as {user?.fullName} ({user?.email}). Verify player QR passes and monitor assigned court reservations.
+            Signed in as {user?.fullName} ({user?.email}). Scan player QR passes and monitor assigned court reservations.
           </p>
         </div>
       </div>
 
-      <div className="mt-8 grid gap-6 lg:grid-cols-[0.95fr_1.45fr]">
-        {/* QR Verification Card */}
-        <div className="rounded-2xl border border-[rgba(34,35,33,0.12)] bg-[#FFFFFF] p-5 sm:p-7">
-          <div className="flex items-center gap-2.5 text-[#A88962]">
-            <QrCode className="h-5 w-5" aria-hidden="true" />
-            <p className="eyebrow">Court Gate Verification</p>
-          </div>
-          <h2 className="font-display mt-2 text-2xl font-medium text-[#222321]">Verify Player QR Pass</h2>
-          <p className="mt-1 text-sm text-[#6F6A62]">
-            Validates passes belonging exclusively to your assigned sports venue and blocks duplicate, expired, or cross-facility entries.
-          </p>
-          <form onSubmit={handleQrVerify} className="mt-5 flex flex-col gap-3 sm:flex-row">
-            <input
-              required
-              value={qrInput}
-              onChange={(e) => setQrInput(e.target.value)}
-              placeholder="Paste booking QR verification token..."
-              className="font-mono-tabular flex-1 rounded-xl border border-[rgba(34,35,33,0.18)] bg-[#F5F1E9] px-4 py-2.5 text-sm"
-            />
-            <Button type="submit">Verify Check-In</Button>
-          </form>
-          {qrResult && (
-            <div className="mt-4">
-              <Badge tone={qrResult.ok ? 'emerald' : 'danger'}>{qrResult.text}</Badge>
-            </div>
-          )}
+      <div className="mt-8 grid gap-6 lg:grid-cols-[1.05fr_1.35fr] lg:items-start">
+        <div className="space-y-6">
+          <QrCheckInScanner
+            endpoint="/api/owner/checkins/verify"
+            title="Verify Player QR Pass"
+            subtitle="Validates passes belonging exclusively to your assigned venue and blocks duplicate, expired, or cross-facility entries."
+            onVerified={() => void loadWorkspace()}
+          />
 
-          <div className="mt-7 border-t border-[rgba(34,35,33,0.1)] pt-5">
+          <div className="rounded-2xl border border-[rgba(34,35,33,0.12)] bg-[#FFFFFF] p-5 sm:p-6">
             <p className="eyebrow">Assigned Facility &amp; Courts</p>
             <div className="mt-3 space-y-2 text-sm">
               {workspace.facilities.length === 0 ? (

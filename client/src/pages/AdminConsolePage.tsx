@@ -8,7 +8,6 @@ import {
   CreditCard,
   LogOut,
   Menu,
-  QrCode,
   Settings,
   ShieldCheck,
   Sparkles,
@@ -17,6 +16,7 @@ import {
 import { apiRequest } from '@/lib/api';
 import { useAuth } from '@/context/AuthContext';
 import { formatCurrencyINR, formatDateTime } from '@/lib/formatters';
+import { QrCheckInScanner } from '@/components/qr/QrCheckInScanner';
 import { useToast } from '@/components/ui/ToastProvider';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -68,8 +68,14 @@ export function AdminConsolePage({ activeTab }: { activeTab: AdminTab }) {
     customerId?: { email?: string };
   }>>([]);
   const [bookingSearch, setBookingSearch] = useState('');
-  const [qrInput, setQrInput] = useState('');
-  const [qrResult, setQrResult] = useState<{ ok: boolean; text: string } | null>(null);
+  const [recentCheckIns, setRecentCheckIns] = useState<Array<{
+    _id: string;
+    checkedInAt: string;
+    verificationMethod?: string;
+    bookingId?: { bookingReference?: string; startAt?: string; status?: string };
+    facilityId?: { name?: string };
+    verifiedByAdminId?: { fullName?: string; email?: string };
+  }>>([]);
   const [refundId, setRefundId] = useState<string | null>(null);
 
   const [categories, setCategories] = useState<Array<{ _id: string; name: string }>>([]);
@@ -112,12 +118,14 @@ export function AdminConsolePage({ activeTab }: { activeTab: AdminTab }) {
         setFacilities(fRes.data?.facilities || []);
         setOwners(oRes.data?.owners || []);
       } else if (activeTab === 'bookings') {
-        const [bRes, pRes] = await Promise.all([
+        const [bRes, pRes, cRes] = await Promise.all([
           apiRequest<{ bookings: typeof bookings }>('/api/bookings/admin/all'),
           apiRequest<{ payments: typeof payments }>('/api/payments/admin/all'),
+          apiRequest<{ checkIns: typeof recentCheckIns }>('/api/checkins?limit=20'),
         ]);
         setBookings(bRes.data?.bookings || []);
         setPayments(pRes.data?.payments || []);
+        setRecentCheckIns(cRes.data?.checkIns || []);
       } else if (activeTab === 'facilities') {
         const [cRes, fRes, aRes, rRes] = await Promise.all([
           apiRequest<{ categories: typeof categories }>('/api/admin/categories'),
@@ -171,21 +179,6 @@ export function AdminConsolePage({ activeTab }: { activeTab: AdminTab }) {
       setAiReply(err instanceof Error ? err.message : 'AI error');
     } finally {
       setAiLoading(false);
-    }
-  };
-
-  const handleQrVerify = async (e: React.FormEvent) => {
-    e.preventDefault();
-    try {
-      const res = await apiRequest<{ bookingReference: string }>('/api/checkins/verify', {
-        method: 'POST',
-        body: { qrPayload: qrInput.trim() },
-      });
-      setQrResult({ ok: true, text: `Check-In Confirmed · ${res.data.bookingReference}` });
-      setQrInput('');
-      void loadTab();
-    } catch (err) {
-      setQrResult({ ok: false, text: err instanceof Error ? err.message : 'Invalid QR token' });
     }
   };
 
@@ -462,14 +455,12 @@ export function AdminConsolePage({ activeTab }: { activeTab: AdminTab }) {
 
         {activeTab === 'bookings' && (
           <div className="space-y-6">
-            <section className="rounded-2xl border border-[#A88962]/45 bg-[#FFFFFF] p-6">
-              <div className="flex items-center gap-2"><QrCode className="h-4 w-4 text-[#A88962]" /><h2 className="font-display text-xl font-medium">Admin QR Check-In Verifier</h2></div>
-              <form onSubmit={handleQrVerify} className="mt-3 flex flex-wrap gap-3">
-                <input required value={qrInput} onChange={(e) => setQrInput(e.target.value)} placeholder="Paste QR payload token..." className="font-mono-tabular flex-1 rounded-xl border border-[rgba(34,35,33,0.15)] bg-[#F5F1E9] px-4 py-2.5 text-sm" />
-                <Button type="submit" size="sm">Verify Check-In</Button>
-              </form>
-              {qrResult && <div className="mt-3"><Badge tone={qrResult.ok ? 'emerald' : 'danger'}>{qrResult.text}</Badge></div>}
-            </section>
+            <QrCheckInScanner
+              endpoint="/api/checkins/verify"
+              title="Admin QR Check-In Verifier"
+              subtitle="Scan player booking QR codes via live camera, uploaded QR pass image, or manual payload token."
+              onVerified={() => void loadTab()}
+            />
 
             <section className="overflow-hidden rounded-2xl border border-[rgba(34,35,33,0.1)] bg-[#FFFFFF]">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[rgba(34,35,33,0.09)] px-6 py-4">
@@ -486,12 +477,42 @@ export function AdminConsolePage({ activeTab }: { activeTab: AdminTab }) {
                       <tr key={b._id}>
                         <td className="font-mono-tabular px-5 py-3 text-xs font-semibold">{b.bookingReference}</td>
                         <td className="px-5 py-3">{b.customerId?.fullName || b.customerId?.email}</td>
-                        <td className="px-5 py-3 text-[#6F6A62]">{b.facilityId?.name} · {b.resourceId?.name}</td>
+                        <td className="px-5 py-3 text-[#6F6A62]">
+                          {[b.facilityId?.name, b.resourceId?.name].filter(Boolean).join(' · ') || 'Legacy Venue'}
+                        </td>
                         <td className="font-mono-tabular px-5 py-3 text-xs">{formatDateTime(b.startAt)}</td>
                         <td className="font-mono-tabular px-5 py-3">{formatCurrencyINR(b.pricingBreakdown?.finalPaise)}</td>
                         <td className="px-5 py-3"><Badge>{b.status}</Badge></td>
                       </tr>
                     ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            <section className="overflow-hidden rounded-2xl border border-[rgba(34,35,33,0.1)] bg-[#FFFFFF]">
+              <div className="border-b border-[rgba(34,35,33,0.09)] px-6 py-4">
+                <h2 className="font-display text-xl font-medium">Recent QR Check-Ins</h2>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-sm">
+                  <thead className="bg-[#EAE3D7] text-xs uppercase text-[#6F6A62]">
+                    <tr><th className="px-5 py-3">Booking Ref</th><th className="px-5 py-3">Venue</th><th className="px-5 py-3">Verified By</th><th className="px-5 py-3">Method</th><th className="px-5 py-3">Checked In At</th></tr>
+                  </thead>
+                  <tbody className="divide-y divide-[rgba(34,35,33,0.08)]">
+                    {recentCheckIns.length === 0 ? (
+                      <tr><td colSpan={5} className="px-5 py-6 text-center text-[#6F6A62]">No QR check-ins recorded yet.</td></tr>
+                    ) : (
+                      recentCheckIns.map((ci) => (
+                        <tr key={ci._id}>
+                          <td className="font-mono-tabular px-5 py-3 text-xs font-semibold">{ci.bookingId?.bookingReference || '—'}</td>
+                          <td className="px-5 py-3 text-[#6F6A62]">{ci.facilityId?.name || '—'}</td>
+                          <td className="px-5 py-3 text-xs text-[#6F6A62]">{ci.verifiedByAdminId?.fullName || ci.verifiedByAdminId?.email || 'Admin'}</td>
+                          <td className="px-5 py-3"><Badge tone="bronze">{ci.verificationMethod || 'qr_scan'}</Badge></td>
+                          <td className="font-mono-tabular px-5 py-3 text-xs">{formatDateTime(ci.checkedInAt)}</td>
+                        </tr>
+                      ))
+                    )}
                   </tbody>
                 </table>
               </div>

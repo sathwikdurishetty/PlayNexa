@@ -39,7 +39,10 @@ export const verifyQrAndCheckIn = async (
     );
   }
 
-  const booking = await Booking.findById(qrDoc.bookingId);
+  const booking = await Booking.findById(qrDoc.bookingId)
+    .populate('customerId', 'fullName email')
+    .populate('facilityId', 'name')
+    .populate('resourceId', 'name');
   if (!booking || booking.status !== BOOKING_STATUS.CONFIRMED) {
     throw ApiError.conflict(
       `Booking cannot be checked in (status: ${booking?.status || 'missing'})`,
@@ -69,7 +72,7 @@ export const verifyQrAndCheckIn = async (
         {
           qrTokenId: qrDoc._id,
           bookingId: booking._id,
-          facilityId: booking.facilityId,
+          facilityId: booking.facilityId?._id || booking.facilityId,
           verifiedByAdminId: adminUser._id,
           verificationMethod,
         },
@@ -88,7 +91,7 @@ export const verifyQrAndCheckIn = async (
     targetId: checkIn._id,
     ipAddress: reqCtx.ipAddress,
     userAgent: reqCtx.userAgent,
-    metadata: { bookingId: booking._id, bookingReference: booking.bookingReference },
+    metadata: { bookingId: booking._id, bookingReference: booking.bookingReference, verificationMethod },
   });
 
   return {
@@ -96,6 +99,13 @@ export const verifyQrAndCheckIn = async (
     bookingReference: booking.bookingReference,
     bookingId: booking._id,
     checkedInAt: checkIn.checkedInAt,
+    customerName: booking.customerId?.fullName || booking.customerId?.email || 'PlayNexa Player',
+    customerEmail: booking.customerId?.email || null,
+    facilityName: booking.facilityId?.name || '',
+    resourceName: booking.resourceId?.name || '',
+    startAt: booking.startAt,
+    endAt: booking.endAt,
+    verificationMethod,
   };
 };
 

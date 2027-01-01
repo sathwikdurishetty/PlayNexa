@@ -463,7 +463,11 @@ export const updateOwnedCourt = async (user, resourceId, updates, ctx = {}) => {
   return resource;
 };
 
-export const verifyOwnerQrCheckIn = async (user, { qrPayload }, ctx = {}) => {
+export const verifyOwnerQrCheckIn = async (
+  user,
+  { qrPayload, verificationMethod = 'qr_scan', ignoreTimeWindow = false },
+  ctx = {}
+) => {
   const facilityIds = await getOwnedFacilityIds(user);
   const { parsed } = await import('./qr.service.js').then((m) => m.verifyQrPayloadSignature(qrPayload));
   if (parsed?.fid && !facilityIds.some((id) => String(id) === String(parsed.fid))) {
@@ -472,7 +476,10 @@ export const verifyOwnerQrCheckIn = async (user, { qrPayload }, ctx = {}) => {
       'CROSS_FACILITY_QR_FORBIDDEN'
     );
   }
-  return verifyQrAndCheckIn({ qrPayload, adminUser: user, verificationMethod: 'qr_scan' }, ctx);
+  return verifyQrAndCheckIn(
+    { qrPayload, adminUser: user, verificationMethod, ignoreTimeWindow },
+    ctx
+  );
 };
 
 export const cancelOwnedFacilityBooking = async (user, bookingId, reason, ctx = {}) => {
